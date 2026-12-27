@@ -10,7 +10,7 @@ public record Source(string Id, string Deck, string Title, string Body);
 public record Card(string Id, string Deck, string Front, string Back, string Explanation = "", string Reference = "", string Form = "Recall", string Language = "English", string Difficulty = "Standard", string Origin = "Manual", string[]? Options = null, string Alternatives = "", string Tags = "", string SourceId = "", bool Archived = false);
 public record Attempt(string CardId, string Deck, DateTime At, string Mode, bool? Correct, int Rating, string Answer, string Prompt, string Expected, DateTime? Next = null, int Days = 0);
 public record Message(string Deck, string Question, string Reply, string Citation);
-public record Profile(string Url = "", string Model = "", int Context = 8192, int Output = 1400, double Temperature = .3, int Timeout = 180, bool Enabled = false);
+public record Profile(string Url = "", string Model = "", int Context = 8192, int Output = 1400, double Temperature = .3, int Timeout = 180, bool Enabled = false, bool Stream = false);
 public class Exam
 {
     public string Deck { get; set; } = "";
@@ -57,6 +57,11 @@ public class Library
         Add("Life in a leaf", "Science", "Biology / Photosynthesis", "What gas enters leaves for photosynthesis?|Carbon dioxide|Carbon dioxide supplies the carbon used to make sugars.;Which organelle carries out photosynthesis?|Chloroplast|Chloroplasts contain the pigments that absorb light.;Which green pigment absorbs light in leaves?|Chlorophyll|Chlorophyll absorbs much of the red and blue light.;What gas is released when water splits in photosynthesis?|Oxygen|The oxygen released comes from water.");
         Add("Speed & motion", "Science", "Physics", "What measures distance traveled per unit time?|Speed|Average speed is total distance divided by elapsed time.;What describes a change in position with direction?|Displacement|Only the start and end positions determine displacement.;What is the SI unit of distance?|Meter|One kilometer contains 1000 meters.;What measures the rate of change of velocity?|Acceleration|A change in direction also changes velocity.");
         Add("Mga bahagi ng pananalita", "Filipino", "Wika", "Ano ang tawag sa salitang nagsasaad ng kilos?|Pandiwa|Halimbawa ang tumakbo.;Anong salita ang pamalit sa pangngalan?|Panghalip|Halimbawa ang siya.;Ano ang tawag sa ngalan ng tao, bagay, hayop o lugar?|Pangngalan|Halimbawa ang aklat.;Ano ang tawag sa salitang naglalarawan sa pangngalan?|Pang-uri|Halimbawa ang maganda.");
+        s.Cards = s.Cards.Select(c => c with
+        {
+            Options = s.Cards.Where(x => x.Deck == c.Deck).Select(x => x.Back).ToArray(),
+            Language = c.Deck == s.Decks[2].Id ? "Filipino" : "English"
+        }).ToList();
         s.Current = s.Decks[0].Id;
         return s;
     }

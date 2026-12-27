@@ -63,3 +63,21 @@ public class LearningTests {
         }finally{dir.Delete(true);}
     }
 }
+
+public class ProviderTests
+{
+    [Fact]
+    public async Task StreamIgnoresReasoningAndCombinesText()
+    {
+        string Frame(object delta) => "data: "+ JsonSerializer.Serialize(new {choices = new[] { new {delta} }})+"\n\n";
+        var data = Frame(new {reasoning_content="private"}) + Frame(new {content="Pag"}) + Frame(new {content="basa"}) + "data: [DONE]\n";
+        using var stream = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(data));
+        Assert.Equal("Pagbasa",await ChatWire.ReadEvents(stream,default));
+    }
+    [Fact]
+    public async Task DropIncompleteReply()
+    {
+        using var stream = new MemoryStream();
+        await Assert.ThrowsAsync<InvalidDataException>(()=> ChatWire.ReadEvents(stream, default));
+    }
+}

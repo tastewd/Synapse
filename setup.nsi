@@ -3,7 +3,7 @@ Name "Synapse"
 OutFile "Synapse-Setup.exe"
 InstallDir "$LOCALAPPDATA\Programs\Synapse"
 RequestExecutionLevel user
-SetCompressor /SOLID lzma
+SetCompressor zlib
 Page instfiles
 UninstPage uninstConfirm
 UninstPage instfiles

@@ -17,7 +17,7 @@ Extract the entire portable ZIP into a folder and open **Synapse.exe**. Keep the
 
 Start a compatible server separately. In **Settings**, enter its actual API base ending in `/v1`, the model ID and an optional key. Save, test the model and try **Library → Make cards**. If listing models fails, set the ID manually. Approve useful drafts in **Flashcards**. The tutor sends one question at a time with a selected excerpt if requested. Check all AI output against your material.
 
-Loopback HTTP and HTTPS are available. Non-loopback requests require confirmation. A local service may itself relay data. No model weights, subscriptions, account or automatic cloud fallback. The app uses non-streaming chat completions. Individual server builds including PolyStrata remain unverified.
+Loopback HTTP and HTTPS are available. Non-loopback requests require confirmation. A local service may itself relay data. No model weights, subscriptions, account or automatic cloud fallback. The app supports standard chat completions and optional SSE transport. Streamed answers are assembled before display. Individual server builds including PolyStrata remain unverified.
 
 ### Data and limitations
 

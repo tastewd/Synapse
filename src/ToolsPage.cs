@@ -48,11 +48,12 @@ public partial class Shell
         Hint(p, "Optional key • blank preserves the saved key for this URL"); PasswordBox pw = new() { Padding = new(10) }; p.Children.Add(pw);
         var ctx = Field(p, "Context window", a.Context.ToString()); var output = Field(p, "Output tokens", a.Output.ToString()); var timeout = Field(p, "Timeout in seconds", a.Timeout.ToString());
         var temp = Field(p, "Temperature", a.Temperature.ToString());
+        var streaming = Pick(p, "Transport • use SSE only on supported servers", ["Standard", "SSE stream"], a.Stream ? "SSE stream" : "Standard");
         Profile Get()
         {
             var u = Required(url); Provider.Base(u); int n = N(ctx, 2048, 2000000);
             if (!double.TryParse(temp.Text, out var t) || !double.IsFinite(t) || t < 0 || t > 2) throw new Exception("Temperature must be 0–2.");
-            return new(u, id.Text.Trim(), n, N(output, 128, n - 1024), t, N(timeout, 5, 1800), true);
+            return new(u, id.Text.Trim(), n, N(output, 128, n - 1024), t, N(timeout, 5, 1800), true, streaming.SelectedIndex == 1);
         }
         var r = Row(p); Btn(r, "Enable & save", () => { var config = Get(); if (pw.Password != "") Provider.Key(config.Url, pw.Password); Change(() => s.AI = config); }, true);
         Btn(r, "List saved endpoint models", () => _ = Run(async ct => { Status.Text = await Provider.Request(s.AI, null, ct); }, true));
