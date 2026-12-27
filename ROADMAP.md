@@ -2,11 +2,10 @@
 
 [Overview](README.md) · [Architecture](ARCHITECTURE.md) · [Acceptance tests](docs/validation.md)
 
-## Decision for the owner
+## Status
 
-**Recommended next authorization — “Approve M1 only.”** This would allow the Windows foundation, a manual deck and a saved recall session. It leaves inference, parsing complex files and public distribution for separate milestones. Until the owner explicitly approves implementation, work stays in planning documents.
+The owner authorized implementation across the roadmap. A Windows preview is available in source. The gates below remain acceptance criteria for future validation. See the [current feature list](README.md) for implemented behavior.
 
-The earliest useful release is **M3**, when a student can run an offline review cycle, protect their work and export it. **M6** is the first AI-assisted pilot. **M10** is the complete Windows prototype. These boundaries make it possible to stop with a useful product if development time runs short.
 
 **Concurrency assumption** · One active local generation across the app. An increase requires an explicit settings change and should follow a memory test.
 

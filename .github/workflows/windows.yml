@@ -1,0 +1,26 @@
+name: Windows desktop checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  desktop:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet test tests -c Release
+      - run: dotnet publish src -c Release --self-contained true -r win-x64 -o publish
+      - name: Open each WPF page with temporary data
+        shell: pwsh
+        run: |
+          $process = Start-Process .\publish\Synapse.exe -ArgumentList '--smoke-test' -PassThru
+          if (!$process.WaitForExit(60000)) { throw "UI smoke timed out" }
+          if ($process.ExitCode -ne 0) { throw "UI smoke failed" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Synapse-win-x64
+          path: publish
+          retention-days: 14

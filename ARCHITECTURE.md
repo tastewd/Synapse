@@ -35,7 +35,7 @@ flowchart TD
 
 Use Microsoft.Extensions.DependencyInjection at startup, Microsoft.Extensions.Logging with a redaction allowlist, HttpClient, System.Text.Json and xUnit. Prefer narrow operations like “save rated attempt” and “get due page” over a generic repository for every table. Pass a cancellation token through use cases. Return structured outcomes such as saved, cancelled, conflict or retryable error. Avoid a service locator, global mutable state, message broker, reflection-based plugin loading or an event bus.
 
-Later add versioned `prompts/`, synthetic `examples/`, original `assets/`, build scripts, solution metadata and Windows CI under `.github/`. Include CONTRIBUTING, CHANGELOG, approved LICENSE and notices before distribution. Keep local DBs, backups, logs, generated lessons, credentials and model weights out of Git. The current repository contains planning documents only.
+Later add versioned `prompts/`, synthetic `examples/`, original `assets/`, build scripts, solution metadata and Windows CI under `.github/`. Include CONTRIBUTING, CHANGELOG, approved LICENSE and notices before distribution. Keep local DBs, backups, logs, generated lessons, credentials and model weights out of Git. The current preview combines these boundaries in one project with separate test sources.
 
 ## Operations that must survive failure
 

@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+*.user
+*.db*
+*.key
+artifacts/
+publish/
+uninstall-files.nsh
+Synapse-Setup.exe
+Synapse-Windows-x64.zip

@@ -49,7 +49,7 @@
 
 | By when | Decision | Default if unresolved |
 | --- | --- | --- |
-| Before M1 | Owner approves an explicit implementation scope | Planning stays in effect |
+| Implementation | Owner authorized full development | Validate against the roadmap |
 | Before M3 | Scheduler verified against reference and licensing | Use Basic intervals v1, clearly labeled |
 | Before M4 | Parser resource isolation passes stress tests | Keep text and paste available, defer any unsafe format |
 | Before M5 | Real provider build, model alias and endpoint are known | Configure manually and use the mock for tests |

@@ -2,7 +2,7 @@
 
 [Overview](README.md) · [Recovery](docs/data.md) · [Validation](docs/validation.md)
 
-**Status** · Design requirements for a future Windows prototype. These protections have not been implemented or audited. Never include real student materials, personal details, keys or raw conversations in public issues, sample data or screenshots. Before a pilot, configure a private reporting channel and verify it from a separate account. Do not assume private vulnerability reporting is enabled.
+**Status** · Design requirements for a future Windows prototype. The preview implements a subset of these controls and has not been audited. See README for limitations. Never include real student materials, personal details, keys or raw conversations in public issues, sample data or screenshots. Before a pilot, configure a private reporting channel and verify it from a separate account. Do not assume private vulnerability reporting is enabled.
 
 ## Network choices
 
