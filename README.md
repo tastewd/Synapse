@@ -2,19 +2,15 @@
 
 Synapse is a native Windows 11 study app. Keep notes and flashcards together, practise with hints, then try the same questions in a written exam. Your library lives on your PC, and you can study offline without an account or an AI model.
 
-**0.3.0 development preview** · Windows x64 · C# · WPF · .NET 10 · SQLite
+## [Download Synapse for Windows (.exe)](https://github.com/tastewd/Synapse/releases/latest/download/Synapse-Setup.exe)
 
-[Get the Windows build](#get-the-windows-build) · [Watch the demos](#demos) · [Set up optional AI](#optional-ai) · [Build from source](#build-from-source)
+Run **Synapse-Setup.exe**, then open **Synapse** from the Start menu. No GitHub account or separate .NET installation is needed.
+
+**Windows 11 x64 · 0.3.0 development preview** · The installer is unsigned, so Windows may show a publisher warning.
+
+[All releases](https://github.com/tastewd/Synapse/releases) · [Watch the demos](#demos) · [Set up optional AI](#optional-ai) · [Build from source](#build-from-source)
 
 ![Synapse Home in dark mode with an Astronomy deck, a daily goal of 10 reviews and recent study materials](docs/media/home.png)
-
-## Get the Windows build
-
-1. Sign in to GitHub and open [Windows desktop checks](https://github.com/tastewd/Synapse/actions/workflows/windows.yml?query=branch%3Amain).
-2. Open the latest successful run on `main`. Under **Artifacts**, download **Synapse-win-x64**.
-3. Extract the entire ZIP and open **Synapse.exe**. Keep the other files beside it.
-
-Preview builds are unsigned. GitHub keeps these downloads for 14 days. If the artifact has expired or you prefer to inspect the source, [build locally](#build-from-source).
 
 ## Your first deck
 
