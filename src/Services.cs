@@ -28,8 +28,21 @@ public class Store(string folder)
         using var db = Open();
         using var cmd = db.CreateCommand();
         cmd.CommandText = "SELECT data FROM snapshot ORDER BY id DESC LIMIT 1";
-        if (cmd.ExecuteScalar() is string data) return Library.Read(data);
-        var s = Library.Seed(); Save(s); return s;
+        if (cmd.ExecuteScalar() is not string data)
+        {
+            var empty = new Library();
+            Save(empty);
+            return empty;
+        }
+        var library = Library.Read(data);
+        if (library.Version == 1)
+        {
+            if (library.RemoveExamples())
+                File.WriteAllText(Path.Combine(folder, "before-upgrade-" + Library.Id() + ".json"), Export(Library.Read(data)));
+            library.Version = 2;
+            Save(library);
+        }
+        return library;
     }
     public void Save(Library s)
     {

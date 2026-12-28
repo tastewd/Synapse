@@ -10,18 +10,20 @@
 | How did I do on this question? | The frozen key, a grading rule and any recorded correction | How I will do on an official exam |
 | What should I practice next? | Recent independent attempts, recurring mistakes, coverage and due items | A precise probability of future success |
 
-Keep these separate. A student can honestly rate a familiar card Easy and still miss an application question. The next session should offer a different example. It should never rewrite the earlier rating.
+Keep self-assessment separate from scored answers. A student can remember a familiar card and still miss an application question.
 
 ## Practice and feedback
 
-| Mode | Student action | Evidence |
-| --- | --- | --- |
-| Recall | Attempt silently, reveal, then rate Again, Hard, Good or Easy | Explicit rating changes that card's schedule. Self-report is separate from scored accuracy |
-| Multiple choice | Choose one stable option ID before reveal | Compare with the frozen answer ID. Show the reason and any reviewed misconception note |
-| Written | Type a response or choose to reveal | Match approved short answers deterministically. Free explanations use a rubric or remain pending |
-| Mixed | Alternate question types and topics where available | Preserve the original grading method and prevent immediate duplicates |
-| Weakness review | Work on repeated errors with new examples | Prioritize missing concepts with sufficient evidence and explain the selection |
-| Quick review | Specify minutes or a number of items | Estimate a finite count, prioritize due items and finish with remaining work visible |
+Study is a single flow. The schedule orders the deck. The daily goal places no limit on the queue.
+
+| Action | What happens |
+| --- | --- |
+| Choose an answer | Use saved choices or distinct answers from the current active cards. Exclude accepted synonyms from distractors. |
+| Type a response | Check it against the answer and its approved alternatives. |
+| Reveal the back | Practice again and Got it update the schedule without adding a scored answer. |
+| Retry a miss | Reopen the same card flow directly from the results or Analytics. |
+
+The seven bars count reviews by local date, including self-ratings and answered exam questions. A blank exam response is excluded. Accuracy includes only scored attempts. The design proposals below describe possible later improvements.
 
 For short text, apply Unicode NFC, trim and collapse whitespace. Use case folding only when the question allows it. Preserve diacritics, negation, punctuation with meaning, signs and units. “CO₂” and “CO2” match only when approved as alternatives. A numeric item needs an explicit unit rule, accepted decimal format and tolerance. An unsupported expression goes to review. Never evaluate typed expressions as code.
 

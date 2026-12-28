@@ -4,30 +4,30 @@
 
 ## Design around the next useful action
 
-A student with ten minutes before class should see what is due, start without setup, and finish with an understandable result. A second student with no model should be able to turn a paragraph into a manual card without ever visiting Settings.
+Open Study directly on a question. Keep the prompt, possible answers and reveal action in one reading column. A new library starts empty and makes deck creation the first action.
 
 The visual anchor is a quiet reading surface. Keep a compact navigation rail on the left, a title and provider status above the content, and one prominent action near the current task. On wide windows, show source evidence to the right of a draft. On narrow windows, open the same evidence in a keyboard-reachable panel and restore focus when it closes.
 
 | Destination | Main task | Key states and behavior |
 | --- | --- | --- |
-| Home | Continue a session or start today's reviews | First launch offers Create subject and Paste notes. Show due and overdue counts, goals, recent subjects, imports, upcoming exams, progress, topic evidence and areas for practice in that order of relevance. Hide empty sections |
+| Home | Create or continue a deck | Show the current deck, daily goal, active decks and recent materials. Allow zero active decks |
 | Library | Organize and locate a lesson | Subject tree, topic and subtopic moves, notes editor, source versions, decks, search, tags, archive, export and restore. Show dependent item counts before removal |
 | Flashcards | Create, review and maintain items | Deck selector, new manual card, filtered list, edit, delete, tag, bulk archive and a separate draft inbox. Compare a draft with its source before acceptance |
-| Study | Practice with a clear end | Pick Recall, Multiple choice, Written, Mixed, Weakness review or Quick review. Preview length, pause, resume, show progress and end with Done |
+| Study | Practice with a clear end | Start directly on a card. Choose, type or reveal in place. Offer a retry for missed cards at the end |
 | AI Tutor | Understand the active topic | Choose source scope, level, language and hint depth. Offline shows saved conversations and a link to study the topic manually |
 | Examinations | Plan and attempt practice papers | Upcoming dates, blueprint, available count, flags, optional clock, resume, submitted answers and follow-up practice |
-| Analytics | Understand progress | Filter by subject, date and evidence type. Pair charts with labeled counts and accessible data tables |
-| Settings | Control the experience and data | Theme, motion, language, session goals, daily limits, providers, network policy, storage, export, backup and restore |
+| Analytics | Understand progress | Show seven local days of review counts, scored answers, active days and an optional history list |
+| Settings | Control the experience and data | Theme, motion, language, daily goal, providers, network policy, storage, export, backup and restore |
 
 Introduce destinations as features become usable. No dead sidebar links. Keep connection status discreet and explicit with text such as **AI off**, **Local · ready**, **Remote · approval needed** or **Unavailable**. Display when a status was last checked. Offer a manual check. The status never blocks Home.
 
 ## Three design walkthroughs
 
-**A first manual review.** Create Science → Biology → Photosynthesis. Create a deck and type “Anong gas ang kinukuha ng halaman sa hangin para sa photosynthesis?” Accept “carbon dioxide” and “CO₂”. During recall, show only the prompt. Space reveals the answer when focus is outside a text box. After reveal, keys 1–4 choose Again, Hard, Good or Easy. Ignore key repeats and pending submissions. Finish with “1 card reviewed · 1 marked Hard” and a Done button. No mastery estimate follows from a single rating.
+**A first manual review.** Create Science → Biology → Photosynthesis. Create a deck and type “Anong gas ang kinukuha ng halaman sa hangin para sa photosynthesis?” Accept “carbon dioxide” and “CO₂”. Choose a suggested answer, type a response or press Space to reveal the back. A revealed card offers Practice again and Got it. Neither counts toward accuracy.
 
 **A lesson with imperfect extraction.** Drop a handout onto Library. Preview page boundaries and warnings. A three-page document with one image-only page shows “Text found on 2 of 3 pages. Page 2 needs OCR.” Choose pages 1 and 3, a topic, language and five questions. The first draft displays its excerpt alongside the answer. Edit a misleading explanation, discard a duplicate, approve three and leave one for later. If the server disconnects, approved cards are available immediately and the outstanding job shows its last completed page.
 
-**A short review after a missed week.** Home shows “18 due · 6 fit your session.” Choose five minutes and adjust the suggested count. For a plan of six short items, after six questions show completed work, what still needs practice and remaining due count. The default action is Finish. Missed days never erase progress. Daily goals are optional minutes or reviews and can be changed without penalty.
+**A short review after a missed week.** Open Study to see the first scheduled question. Leave with End session when time is up. Completed attempts stay saved and the daily goal never blocks another review.
 
 ## Visual and accessibility specification
 

@@ -1,5 +1,6 @@
 Unicode true
 Name "Synapse"
+Icon "src\Synapse.ico"
 OutFile "Synapse-Setup.exe"
 InstallDir "$LOCALAPPDATA\Programs\Synapse"
 RequestExecutionLevel user

@@ -28,7 +28,7 @@ public static class Provider
         using var stop = CancellationTokenSource.CreateLinkedTokenSource(token);
         stop.CancelAfter(TimeSpan.FromSeconds(p.Timeout));
         var uri = Base(p.Url);
-        if (!uri.IsLoopback && System.Windows.MessageBox.Show($"Send this request and its selected text to {uri.Host}? Provider fees and data retention may apply.", "Remote AI", System.Windows.MessageBoxButton.YesNo) != System.Windows.MessageBoxResult.Yes) throw new OperationCanceledException();
+        if (!uri.IsLoopback && !Shell.Dialog("Remote AI", $"Send this request and its selected text to {uri.Host}? Provider fees and data retention may apply.", "Send", System.Windows.Application.Current.MainWindow)) throw new OperationCanceledException();
         if (prompt != null && Encoding.UTF8.GetByteCount(prompt) + p.Output + 240 > p.Context) throw new Exception("Request may exceed context. Shorten the text or adjust the budget.");
         using var msg = new HttpRequestMessage(prompt == null ? HttpMethod.Get : HttpMethod.Post, new Uri(uri, prompt == null ? "models" : "chat/completions"));
         var key = KeyFile(p.Url);

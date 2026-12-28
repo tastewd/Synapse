@@ -2,16 +2,24 @@
 
 **A native Windows 11 study app with optional AI.** Create a deck, turn notes into editable practice questions and keep reviewing after the model shuts down.
 
-**0.1.0 · Windows x64 development preview** — C# · WPF · .NET 10 · SQLite
+**0.2.0 · Windows x64 development preview** — C# · WPF · .NET 10 · SQLite
 
 ## Try it
 
 Extract the entire portable ZIP into a folder and open **Synapse.exe**. Keep the other files beside it. The optional per-user installer adds a Start menu shortcut. Preview builds are unsigned. If Windows blocks an unfamiliar binary, review the source and build locally.
 
-1. Open **Life in a leaf** and choose **Start review**. Press Space to reveal, then 1–4 to rate. Restart and check Analytics.
-2. Choose **Library → New deck**. Enter a subject, topic and deck name. Add a card by hand, paste notes or preview a trusted TXT, Markdown, PDF or DOCX file.
-3. Use **Flashcards** to edit a question or add choices. Multiple choice uses reviewed options and falls back to written practice when none exist.
-4. Use **Examinations** for an unofficial written practice paper. Choose an optional timer and feedback policy. Answers autosave. Keep a backup before testing with important material.
+1. Select **Create deck** and enter a name. Subject and topic are optional. You can archive every deck and restore one later in **Library**.
+2. Add a question and answer in **Flashcards** or import a trusted TXT, Markdown, PDF or DOCX file in **Library**.
+3. Open **Study** to start immediately. Use a numbered choice, type an answer, ask for a hint or reveal the back. Cards use your saved choices when available. Otherwise, Synapse draws up to two other answers from this deck. When no alternatives exist, type or reveal.
+4. Use **Space** to reveal or advance when focus is outside a control. After revealing, use **1** to practice again or **2** for Got it. You can end a session at any time. A daily goal never limits the cards you can study.
+5. Open **Analytics** for seven days of reviews, correct answers and days studied. Self-ratings stay separate from accuracy. Expand **Study history** for details.
+6. Use **Examinations** for an unofficial written practice paper with an optional timer and autosaved answers. Change theme and motion in **Settings**.
+
+### Upgrading from 0.1.0
+
+Close the older app first. Installer and portable builds share the same local library. On the first launch, Synapse removes unchanged example decks and their associated practice history. Before doing so it writes a recovery export named **before-upgrade-*.json** in the local Synapse data folder. Use **Settings → Restore backup** to bring back that snapshot if needed. Edited decks and decks containing personal notes, drafts, tutor conversations or unfinished answers stay in your library. Backups exclude AI configuration and keys.
+
+The upgraded library uses schema version 2. Earlier builds cannot open it. Keep an export before switching versions.
 
 ### Optional AI
 
@@ -23,7 +31,7 @@ Loopback HTTP and HTTPS are available. Non-loopback requests require confirmatio
 
 Data stays in `%LOCALAPPDATA%\Synapse`. **Settings → Export JSON backup** includes source text and tutor history. It omits AI settings and credentials. Restoring replaces the library after saving a recovery copy. Saved keys use Windows current-user protection. The library and exported JSON are unencrypted.
 
-This is an early implementation. Use trusted files, review extraction and keep original documents. No OCR or parser sandbox. SQLite stores rotating JSON snapshots, so very large libraries may be slow. The native screens use WPF code-behind and a separate learning model. The scheduler is Basic intervals v1. Estimates use recent answers across days. Exams use exact matching and saved alternatives. The design documents describe additional work including normalized storage, MVVM separation, verified FSRS, advanced provider capabilities, large-library performance and richer exam formats.
+This is an early implementation. Use trusted files, review extraction and keep original documents. No OCR or parser sandbox. SQLite stores rotating JSON snapshots, so very large libraries may be slow. The native screens use WPF code-behind and a separate learning model. The scheduler is Basic intervals v1. Reviews are ordered by schedule without a mode picker. Exams use exact matching and saved alternatives. The design documents describe additional work including normalized storage, MVVM separation, verified FSRS, advanced provider capabilities, large-library performance and richer exam formats.
 
 ## Build on Windows
 
@@ -43,6 +51,6 @@ These are forward-looking specifications. Use the feature list above when testin
 
 [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md) · [Interface](docs/product.md) · [Data](docs/data.md) · [Learning](docs/learning.md) · [AI](docs/ai.md) · [Privacy](SECURITY.md) · [Validation](docs/validation.md) · [Decisions](docs/decisions.md)
 
-Design references include [Gizmo's deck workflow](https://help.gizmo.ai/en/articles/13011434-how-do-i-use-gizmo), [Anki's recall ratings](https://docs.ankiweb.net/manual/studying) and [Quizlet's practice modes](https://help.quizlet.com/hc/en-us/articles/360030841732-Studying-on-Quizlet). Synapse uses original styling and starter material.
+Design references include [Gizmo's deck workflow](https://help.gizmo.ai/en/articles/13011434-how-do-i-use-gizmo), [Anki's recall ratings](https://docs.ankiweb.net/manual/studying) and [Quizlet's practice modes](https://help.quizlet.com/hc/en-us/articles/360030841732-Studying-on-Quizlet). Synapse uses original styling and starts with an empty library.
 
 The proposed project license is Apache-2.0, pending owner selection. The notices directory contains licenses for bundled dependencies.

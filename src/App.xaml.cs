@@ -9,9 +9,10 @@ public partial class App : Application
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        Shell.Palette(false);
         try
         {
-            if (!Single.WaitOne(0)) { MessageBox.Show("Synapse is already open."); Shutdown(); return; }
+            if (!Single.WaitOne(0)) { Shell.Dialog("Synapse is already open", "Switch to the existing Synapse window to continue.", "OK", cancel: false); Shutdown(); return; }
         }
         catch (AbandonedMutexException) { }
         try
@@ -23,7 +24,9 @@ public partial class App : Application
                 {
                     Store test = new(temp.FullName);
                     var window = new Shell(test, await Task.Run(test.Load));
-                    MainWindow = window; window.Show(); window.Smoke();
+                    MainWindow = window;
+                    window.Show();
+                    await window.Smoke();
                     Shutdown(0);
                 }
                 finally { temp.Delete(true); }
@@ -33,6 +36,6 @@ public partial class App : Application
             var data = await Task.Run(storage.Load);
             MainWindow = new Shell(storage, data); MainWindow.Show();
         }
-        catch (Exception ex) { if (e.Args.Contains("--smoke-test")) { Console.Error.WriteLine(ex); Shutdown(1); return; } MessageBox.Show(ex.Message, "Unable to open Synapse • Your library has not been reset"); Shutdown(1); }
+        catch (Exception ex) { if (e.Args.Contains("--smoke-test")) { Console.Error.WriteLine(ex); Shutdown(1); return; } Shell.Dialog("Unable to open Synapse", ex.Message + "\nYour library has not been reset.", "Close", cancel: false); Shutdown(1); }
     }
 }

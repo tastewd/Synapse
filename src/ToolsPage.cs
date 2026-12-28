@@ -40,12 +40,12 @@ public partial class Shell
     void Settings()
     {
         var p = Box(); Section(p, "Study preferences"); var theme = Pick(p, "Theme", ["Light", "Dark"], s.Dark ? "Dark" : "Light"); var language = Pick(p, "AI study language", ["English", "Filipino"], s.Language);
-        var goal = Field(p, "Daily activity goal", s.Goal.ToString()); var limit = Field(p, "New cards per day in Due", s.NewLimit.ToString());
-        Btn(p, "Save preferences", () => { int n = N(goal, 1, 10000), m = N(limit, 0, 10000); Change(() => { s.Dark = theme.SelectedIndex == 1; s.Language = language.Text; s.Goal = n; s.NewLimit = m; }); }, true);
+        var goal = Field(p, "Daily activity goal", s.Goal.ToString()); var motion = Pick(p, "Motion", ["Follow Windows", "Reduced"], s.ReduceMotion ? "Reduced" : "Follow Windows");
+        Btn(p, "Save preferences", () => { int n = N(goal, 1, 10000); Change(() => { s.Dark = theme.SelectedIndex == 1; s.Language = language.Text; s.Goal = n; s.ReduceMotion = motion.SelectedIndex == 1; }); }, true);
         p = Box(); Section(p, "OpenAI-compatible server"); Hint(p, "Start your model separately. Use its actual API base including /v1. No automatic network calls. Local servers may forward requests.");
         var a = s.AI;
         var url = Field(p, "Base URL", a.Url); var id = Field(p, "Model ID", a.Model);
-        Hint(p, "Optional key • blank preserves the saved key for this URL"); PasswordBox pw = new() { Padding = new(10) }; p.Children.Add(pw);
+        Hint(p, "Optional key • blank preserves the saved key for this URL"); PasswordBox pw = new() { Padding = new(10) }; System.Windows.Automation.AutomationProperties.SetName(pw, "Optional API key"); p.Children.Add(pw);
         var ctx = Field(p, "Context window", a.Context.ToString()); var output = Field(p, "Output tokens", a.Output.ToString()); var timeout = Field(p, "Timeout in seconds", a.Timeout.ToString());
         var temp = Field(p, "Temperature", a.Temperature.ToString());
         var streaming = Pick(p, "Transport • use SSE only on supported servers", ["Standard", "SSE stream"], a.Stream ? "SSE stream" : "Standard");
@@ -74,8 +74,8 @@ public partial class Shell
             _ = Run(async _ =>
             {
                 var lib = await Task.Run(() => Library.Read(File.ReadAllText(f.FileName)));
-                lib.AI = new();
-                if (lib.Decks.All(x => x.Archived) || lib.History.Any(x => x.Rating is < 0 or > 4)) throw new InvalidDataException();
+                lib.AI = new(); lib.Version = 2;
+                if (lib.History.Any(x => x.Rating is < 0 or > 4)) throw new InvalidDataException();
                 if (!Confirm($"Replace this library with {lib.Cards.Count} cards? A recovery copy will be stored locally.")) return;
                 var path = Path.Combine(App.Folder, "before-restore-" + Library.Id() + ".json");
                 await Task.Run(() => File.WriteAllText(path, Store.Export(s))); s = lib; await Save(); ShowPage("Home");

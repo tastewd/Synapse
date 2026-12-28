@@ -1,4 +1,5 @@
 using System.IO;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -26,7 +27,7 @@ public class Exam
 }
 public class Library
 {
-    public int Version { get; set; } = 1;
+    public int Version { get; set; } = 2;
     public List<Deck> Decks { get; set; } = [];
     public List<Card> Cards { get; set; } = [];
     public List<Card> Drafts { get; set; } = [];
@@ -36,39 +37,55 @@ public class Library
     public List<Exam> Exams { get; set; } = [];
     public Profile AI { get; set; } = new();
     public int Goal { get; set; } = 10;
-    public int NewLimit { get; set; } = 10;
+    public bool ReduceMotion { get; set; }
     public bool Dark { get; set; }
     public string Current { get; set; } = "";
     public string Language { get; set; } = "English";
     public static string Id() => Guid.NewGuid().ToString("N");
-    public static Library Seed()
+    public List<Deck> ActiveDecks()
     {
-        var s = new Library();
-        void Add(string name, string subject, string topic, string rows)
-        {
-            var d = new Deck(name, subject, topic, Id());
-            s.Decks.Add(d);
-            foreach (var row in rows.Split(';'))
-            {
-                var fields = row.Split('|');
-                s.Cards.Add(new(Id(), d.Id, fields[0], fields[1], fields[2], Origin: "Starter"));
-            }
-        }
-        Add("Life in a leaf", "Science", "Biology / Photosynthesis", "What gas enters leaves for photosynthesis?|Carbon dioxide|Carbon dioxide supplies the carbon used to make sugars.;Which organelle carries out photosynthesis?|Chloroplast|Chloroplasts contain the pigments that absorb light.;Which green pigment absorbs light in leaves?|Chlorophyll|Chlorophyll absorbs much of the red and blue light.;What gas is released when water splits in photosynthesis?|Oxygen|The oxygen released comes from water.");
-        Add("Speed & motion", "Science", "Physics", "What measures distance traveled per unit time?|Speed|Average speed is total distance divided by elapsed time.;What describes a change in position with direction?|Displacement|Only the start and end positions determine displacement.;What is the SI unit of distance?|Meter|One kilometer contains 1000 meters.;What measures the rate of change of velocity?|Acceleration|A change in direction also changes velocity.");
-        Add("Mga bahagi ng pananalita", "Filipino", "Wika", "Ano ang tawag sa salitang nagsasaad ng kilos?|Pandiwa|Halimbawa ang tumakbo.;Anong salita ang pamalit sa pangngalan?|Panghalip|Halimbawa ang siya.;Ano ang tawag sa ngalan ng tao, bagay, hayop o lugar?|Pangngalan|Halimbawa ang aklat.;Ano ang tawag sa salitang naglalarawan sa pangngalan?|Pang-uri|Halimbawa ang maganda.");
-        s.Cards = s.Cards.Select(c => c with
-        {
-            Options = s.Cards.Where(x => x.Deck == c.Deck).Select(x => x.Back).ToArray(),
-            Language = c.Deck == s.Decks[2].Id ? "Filipino" : "English"
-        }).ToList();
-        s.Current = s.Decks[0].Id;
-        return s;
+        var active = Decks.Where(d => !d.Archived).ToList();
+        if (!active.Any(d => d.Id == Current)) Current = active.FirstOrDefault()?.Id ?? "";
+        return active;
     }
+
+    // v0.1 used random deck IDs. Match the original text and metadata before
+    // removing any example, even if a user has a deck with the same name.
+    public bool RemoveExamples()
+    {
+        bool Original(Deck deck)
+        {
+            var cards = Cards.Where(c => c.Deck == deck.Id).ToList();
+            if (cards.Count != 4 || Sources.Any(x => x.Deck == deck.Id) ||
+                Chat.Any(x => x.Deck == deck.Id) || Drafts.Any(x => x.Deck == deck.Id) ||
+                Exams.Any(x => x.Deck == deck.Id && x.Finished == null && x.Answers.Values.Any(a => !string.IsNullOrWhiteSpace(a))))
+                return false;
+            var answers = cards.Select(c => c.Back).ToArray();
+            if (cards.Any(c => c.Origin != "Starter" || c.Archived || c.Alternatives != "" || c.Tags != "" ||
+                c.Reference != "" || c.SourceId != "" || c.Form != "Recall" || c.Difficulty != "Standard" ||
+                c.Language != (deck.Subject == "Filipino" ? "Filipino" : "English") ||
+                (c.Options != null && !c.Options.SequenceEqual(answers)))) return false;
+            var rows = string.Join(';', cards.Select(c => $"{c.Front}|{c.Back}|{c.Explanation}"));
+            var text = string.Join('\n', deck.Name, deck.Subject, deck.Topic, rows);
+            return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(text))) is
+                "70819725aa67edca10686f0fc403c2b8fe065c07e656d77c1a947f2bcf4bb24a" or
+                "4a33817cc76e3130976272397d81946e7a90697accdf8821c963cd42cff78115" or
+                "2c35f9a03524f9c8c5e1ddb154ca0afd4a93c2a2761c4f1c29d3933b4deac23e";
+        }
+        var ids = Decks.Where(Original).Select(d => d.Id).ToHashSet();
+        if (ids.Count == 0) return false;
+        Decks.RemoveAll(d => ids.Contains(d.Id));
+        Cards.RemoveAll(c => ids.Contains(c.Deck));
+        History.RemoveAll(a => ids.Contains(a.Deck));
+        Exams.RemoveAll(e => ids.Contains(e.Deck));
+        ActiveDecks();
+        return true;
+    }
+
     public static Library Read(string json)
     {
         var s = JsonSerializer.Deserialize<Library>(json) ?? throw new InvalidDataException();
-        if (s.Version != 1 || s.Decks.Select(d => d.Id).Distinct().Count() != s.Decks.Count ||
+        if (s.Version is not (1 or 2) || s.Decks.Select(d => d.Id).Distinct().Count() != s.Decks.Count ||
            s.Cards.Concat(s.Drafts).Any(c => !s.Decks.Any(d => d.Id == c.Deck) || string.IsNullOrWhiteSpace(c.Front) || string.IsNullOrWhiteSpace(c.Back)) ||
            s.Exams.Any(e => e.Items.Count == 0 || e.Index < 0 || e.Index >= e.Items.Count)) throw new InvalidDataException("Unsupported or damaged library");
         return s;
@@ -78,6 +95,30 @@ public static class Learning
 {
     public static string Key(string s) => Regex.Replace(s.Normalize(NormalizationForm.FormC).Trim(), @"\s+", " ").ToUpperInvariant();
     public static bool Match(Card c, string input) => Key(input) != "" && c.Alternatives.Split('|').Append(c.Back).Any(x => Key(x) == Key(input));
+    public static string[] Choices(Card card, IEnumerable<Card> deck)
+    {
+        var others = card.Options is { Length: > 1 }
+            ? card.Options.AsEnumerable()
+            : deck.Where(c => c.Deck == card.Deck && !c.Archived && c.Id != card.Id).Select(c => c.Back);
+        var options = others.Where(a => !string.IsNullOrWhiteSpace(a) && !Match(card, a))
+            .DistinctBy(Key).OrderBy(_ => Random.Shared.Next()).Take(card.Options?.Length ?? 2).ToList();
+        if (options.Count == 0) return [];
+        options.Insert(Random.Shared.Next(options.Count + 1), card.Back);
+        return options.ToArray();
+    }
+
+    public static (DateTime Day, int Total, int Correct, int Scored)[] Week(IEnumerable<Attempt> attempts, DateTime today)
+    {
+        var days = attempts.Where(a => a.Mode != "Exam" || a.Correct.HasValue)
+            .ToLookup(a => a.At.ToLocalTime().Date);
+        return Enumerable.Range(-6, 7).Select(i =>
+        {
+            var day = today.Date.AddDays(i);
+            var rows = days[day];
+            return (day, rows.Count(), rows.Count(a => a.Correct == true), rows.Count(a => a.Correct.HasValue));
+        }).ToArray();
+    }
+
     public static Attempt Rate(Card c, int rating, Attempt? last, DateTime now)
     {
         var n = last?.Days ?? 0;

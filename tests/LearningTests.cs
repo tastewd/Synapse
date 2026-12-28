@@ -32,7 +32,8 @@ public class LearningTests {
         var path=Directory.CreateTempSubdirectory();
         try{
             var store=new Store(path.FullName);
-            var s=store.Load();var c=s.Cards[0];
+            var s=store.Load(); Assert.Empty(s.Decks); Assert.Empty(s.Cards);
+            s.Decks.Add(new("My deck","","","deck")); var c=card; s.Cards.Add(c);
             s.History.Add(Learning.Rate(c,3,null,DateTime.UtcNow));
             s.Exams.Add(new(){Items=[c],Answers={{0,c.Back}},Flags=[0]});
             s.AI=new("http://localhost:8080/v1","private-model");
