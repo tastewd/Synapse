@@ -1,48 +1,83 @@
 # Synapse
 
-**A native Windows 11 study app with optional AI.** Create a deck, turn notes into editable practice questions and keep reviewing after the model shuts down.
+Synapse is a native Windows 11 study app. Keep notes and flashcards together, practise with hints, then try the same questions in a written exam. Your library lives on your PC, and you can study offline without an account or an AI model.
 
-**0.3.0 · Windows x64 development preview** — C# · WPF · .NET 10 · SQLite
+**0.3.0 development preview** · Windows x64 · C# · WPF · .NET 10 · SQLite
 
-## Try it
+[Get the Windows build](#get-the-windows-build) · [Watch the demos](#demos) · [Set up optional AI](#optional-ai) · [Build from source](#build-from-source)
 
-Extract the entire portable ZIP into a folder and open **Synapse.exe**. Keep the other files beside it. The optional per-user installer adds a Start menu shortcut. Preview builds are unsigned. If Windows blocks an unfamiliar binary, review the source and build locally.
+![Synapse Home in dark mode with an Astronomy deck, a daily goal of 10 reviews and recent study materials](docs/media/home.png)
 
-1. Select **Create deck** and enter a name. Subject and topic are optional. You can delete the last deck and start again.
-2. Add a question and answer in **Flashcards** or import a trusted TXT, Markdown, PDF or DOCX file in **Library**.
-3. Open **Study** to start immediately. Use a numbered choice, type an answer, ask for a hint or reveal the back. Cards use your saved choices when available. Otherwise, Synapse draws up to two other answers from this deck. When no alternatives exist, type or reveal.
-4. Use **Space** to reveal or advance when focus is outside a control. After revealing, use **1** to practice again or **2** for Got it. You can end a session at any time. A daily goal never limits the cards you can study.
-5. Open **Analytics** for seven days of reviews, correct answers and days studied. Self-ratings stay separate from accuracy. Expand **Study history** for details.
-6. Use **Examinations** for an unofficial written practice paper with an optional timer and autosaved answers. Change theme and motion in **Settings**.
+## Get the Windows build
 
-### Changes since 0.2.0
+1. Sign in to GitHub and open [Windows desktop checks](https://github.com/tastewd/Synapse/actions/workflows/windows.yml?query=branch%3Amain).
+2. Open the latest successful run on `main`. Under **Artifacts**, download **Synapse-win-x64**.
+3. Extract the entire ZIP and open **Synapse.exe**. Keep the other files beside it.
 
-- Flashcards lists questions only. Existing AI drafts become playable cards on first load. **Edit** still opens the full answer.
-- **Library → Delete deck** removes that deck, its cards, sources, tutor conversations, exams and history after confirmation. Deleting just one card preserves past attempts and saved exam questions. Use **Settings → Export JSON backup** if you may need to undo a deletion.
-- Previously hidden decks and cards stay hidden. **Settings → Recover hidden items** appears when there are items to recover.
-- The AI tutor and answer explanations display formatted Markdown. Click or press a key to skip the startup animation. **Settings → Motion → Reduced** turns app animations off.
+Preview builds are unsigned. GitHub keeps these downloads for 14 days. If the artifact has expired or you prefer to inspect the source, [build locally](#build-from-source).
 
-### Upgrading from 0.1.0
+## Your first deck
 
-Close the older app first. Installer and portable builds share the same local library. On the first launch, Synapse removes unchanged example decks and their associated practice history. Before doing so it writes a recovery export named **before-upgrade-*.json** in the local Synapse data folder. Use **Settings → Restore backup** to bring back that snapshot if needed. Edited decks and decks containing personal notes, drafts, tutor conversations or unfinished answers stay in your library. Backups exclude AI configuration and keys.
+Synapse starts with an empty library. The screenshots and demos use sample decks.
 
-The upgraded library uses schema version 2. Earlier builds cannot open it. Keep an export before switching versions.
+1. Select **Create deck** and give it a name, such as *Astronomy*.
+2. Go to **Flashcards → New card**. Try *Which planet has the shortest year?* with the answer *Mercury*.
+3. Select **Study this deck**. Type your answer or reveal the back. As you add cards, Synapse can use other answers in the deck as multiple-choice options.
+4. Open **Analytics** to see the last seven days. Each review counts toward your daily goal. Only typed answers and selected choices count toward accuracy.
 
-### Optional AI
+| Library | Analytics |
+| --- | --- |
+| [![Biology source notes and document import controls](docs/media/library.png)](docs/media/library.png) | [![Seven days of reviews with correct answers and days studied](docs/media/analytics.png)](docs/media/analytics.png) |
+| Paste notes or import TXT, Markdown, PDF and DOCX files. | Open **Study history** to revisit individual attempts. |
 
-Start a compatible server separately. In **Settings**, enter its actual API base ending in `/v1`, the model ID and an optional key. Save, test the model and try **Library → Make cards**. If listing models fails, set the ID manually. Choose all notes or a subset and enter one total card count. The app checks the structure, source quotes and duplicates, then saves cards directly. You can inspect the source and answer with **Flashcards → Edit**. The tutor sends one question at a time with a selected excerpt if requested. Check all AI output against your material.
+## Demos
 
-Loopback HTTP and HTTPS are available. Non-loopback requests require confirmation. A local service may itself relay data. No model weights, subscriptions, account or automatic cloud fallback. The app supports standard chat completions and optional SSE transport. Streamed answers are assembled before display. Individual server builds including PolyStrata remain unverified.
+### Recall an answer with a hint
 
-### Data and limitations
+Choose **Hint** to see the first letter and length of the answer. Select **Type answer**, enter your guess and choose **Check** to see the explanation.
 
-Data stays in `%LOCALAPPDATA%\Synapse`. **Settings → Export JSON backup** includes source text and tutor history. It omits AI settings and credentials. Restoring replaces the library after saving a recovery copy. Saved keys use Windows current-user protection. The library and exported JSON are unencrypted.
+![A learner uses a hint, types Mercury, checks the answer and advances to the next card](docs/media/study.gif)
 
-This is an early implementation. Use trusted files, review extraction and keep original documents. No OCR or parser sandbox. SQLite stores rotating JSON snapshots, so very large libraries may be slow. The native screens use WPF code-behind and a separate learning model. The scheduler is Basic intervals v1. Reviews are ordered by schedule without a mode picker. Exams use exact matching and saved alternatives. The design documents describe additional work including normalized storage, MVVM separation, verified FSRS, advanced provider capabilities, large-library performance and richer exam formats.
+Use the number keys to choose an option. With focus outside the controls, press **Space** to reveal or advance. After revealing, press **1** to practise again or **2** for *Got it*.
 
-## Build on Windows
+### Take a practice exam
 
-Install the .NET 10 SDK. In PowerShell from the repository root run
+Open **Examinations** and set the timer to zero for untimed practice. Write an answer, flag it for another look and move on. Synapse autosaves answers. A timed exam keeps running if you close the window.
+
+![Starting an untimed three-question exam, answering the first question, flagging it and moving to question two](docs/media/exam.gif)
+
+Grading uses exact matches against the saved answer and accepted alternatives. After submission, choose **Practice missed questions** to review mistakes.
+
+## Optional AI
+
+Connect a compatible chat completions server to generate flashcards, ask the tutor a question or get an explanation during study. Synapse includes no model or automatic cloud fallback.
+
+1. Start your server. In **Settings**, enter its API base URL ending in `/v1`, the model ID and a key if required.
+2. Select **Enable & save**, then **Test saved model**.
+3. Open **Library → Make cards**, select your sources and set the total number of cards. Choose **Generate cards**.
+4. Open **Flashcards → Edit** to check each answer against its source. Saved cards remain available when the server stops.
+
+AI requests send prompts and relevant study material to the configured server. Synapse asks for confirmation before contacting a non-loopback address. A local server can still forward requests elsewhere.
+
+## Data and backups
+
+Synapse stores your library in `%LOCALAPPDATA%\Synapse`. **Settings → Export JSON backup** includes source text and tutor history. It excludes AI settings and keys. Windows protects saved keys for the current user. **The library and JSON exports are unencrypted.**
+
+Use trusted documents and check imported text against the originals. The importer has no OCR or parser sandbox. Large libraries may be slow because SQLite stores snapshots of the library.
+
+<details>
+<summary>Restoring, deleting and upgrading</summary>
+
+- **Restore backup** saves a recovery copy before replacing the current library. Portable and installed copies share this library.
+- **Library → Delete deck** removes its cards, sources, tutor conversations, exams and history. Export a backup first. Deleting an individual card preserves past attempts and saved exam questions.
+- When upgrading from 0.2.0, existing AI drafts become playable cards. Hidden items stay hidden until you choose **Settings → Recover hidden items**.
+- Before upgrading from 0.1.0, close the old app and keep an export. Earlier builds cannot open the upgraded database. Synapse saves a `before-upgrade-*.json` recovery file before removing unchanged example decks and their history. Edited decks and decks with personal work are preserved.
+
+</details>
+
+## Build from source
+
+Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) on Windows. Run these commands in PowerShell from the repository root.
 
 ```powershell
 dotnet test tests -c Release
@@ -50,14 +85,14 @@ dotnet publish src -c Release -r win-x64 --self-contained true -o publish
 .\publish\Synapse.exe
 ```
 
-For the WPF navigation smoke test run the executable with `--smoke-test` using a separate process. It opens a temporary library and exits. To create an installer, use Python 3 and NSIS 3 on PATH and run `python package.py` after publishing. The portable package is the complete publish folder.
+Run `.\publish\Synapse.exe --smoke-test` to exercise navigation with a temporary library. To package the installer, put Python 3 and NSIS 3 on your PATH and run `python package.py` after publishing.
 
-## Design documents
+## Project documentation
 
-These are forward-looking specifications. Use the feature list above when testing this version.
+The design documents include planned features. The current preview uses basic review intervals.
 
 [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md) · [Interface](docs/product.md) · [Data](docs/data.md) · [Learning](docs/learning.md) · [AI](docs/ai.md) · [Privacy](SECURITY.md) · [Validation](docs/validation.md) · [Decisions](docs/decisions.md)
 
-Design references include [Gizmo's deck workflow](https://help.gizmo.ai/en/articles/13011434-how-do-i-use-gizmo), [Anki's recall ratings](https://docs.ankiweb.net/manual/studying) and [Quizlet's practice modes](https://help.quizlet.com/hc/en-us/articles/360030841732-Studying-on-Quizlet). Synapse uses original styling and starts with an empty library.
+Design references include [Gizmo’s deck workflow](https://help.gizmo.ai/en/articles/13011434-how-do-i-use-gizmo), [Anki’s recall ratings](https://docs.ankiweb.net/manual/studying) and [Quizlet’s practice modes](https://help.quizlet.com/hc/en-us/articles/360030841732-Studying-on-Quizlet).
 
-The proposed project license is Apache-2.0, pending owner selection. The notices directory contains licenses for bundled dependencies.
+A project license has yet to be selected. Apache-2.0 is proposed. See [third-party notices](notices/) for bundled dependency licenses.
