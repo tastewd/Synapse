@@ -49,6 +49,30 @@ public class Library
         return active;
     }
 
+    // Earlier builds kept validated AI cards in a separate inbox. Retain IDs,
+    // citations and edited answers when bringing those into the question list.
+    public bool ImportPendingCards()
+    {
+        if (Drafts.Count == 0) return false;
+        var ids = Cards.Select(c => c.Id).ToHashSet();
+        foreach (var pending in Drafts)
+            if (ids.Add(pending.Id)) Cards.Add(pending);
+        Drafts.Clear();
+        return true;
+    }
+
+    public void DeleteDeck(string id)
+    {
+        if (Decks.RemoveAll(d => d.Id == id) == 0) return;
+        Cards.RemoveAll(c => c.Deck == id);
+        Drafts.RemoveAll(c => c.Deck == id);
+        Sources.RemoveAll(a => a.Deck == id);
+        History.RemoveAll(a => a.Deck == id);
+        Exams.RemoveAll(e => e.Deck == id);
+        Chat.RemoveAll(m => m.Deck == id);
+        ActiveDecks();
+    }
+
     // v0.1 used random deck IDs. Match the original text and metadata before
     // removing any example, even if a user has a deck with the same name.
     public bool RemoveExamples()

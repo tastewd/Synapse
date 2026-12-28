@@ -2,21 +2,35 @@
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Synapse" Width="1180" Height="810" MinWidth="820" MinHeight="560"
  WindowStartupLocation="CenterScreen" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="15" TextOptions.TextFormattingMode="Display"
  Background="{DynamicResource Canvas}" Foreground="{DynamicResource Ink}" UseLayoutRounding="True">
+ <Window.Resources>
+  <ControlTemplate x:Key="SynapseMark" TargetType="Control">
+   <Viewbox>
+     <Border CornerRadius="11" Width="36" Height="36">
+      <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+       <GradientStop Color="#977DFF"/><GradientStop Color="#5230D0" Offset="1"/>
+      </LinearGradientBrush></Border.Background>
+      <Path Name="Stroke" Data="M25,8 L15,8 Q7,8 8,15 Q9,19 16,18 L21,17 Q29,16 28,23 Q27,28 21,28 L11,28" StrokeThickness="3.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stroke="White"/>
+     </Border>
+   </Viewbox>
+  </ControlTemplate>
+ </Window.Resources>
  <WindowChrome.WindowChrome>
   <WindowChrome CaptionHeight="36" ResizeBorderThickness="6" CornerRadius="0" GlassFrameThickness="0" UseAeroCaptionButtons="False"/>
  </WindowChrome.WindowChrome>
  <Grid x:Name="Frame" Background="{DynamicResource Canvas}">
   <Grid.ColumnDefinitions><ColumnDefinition Width="208"/><ColumnDefinition/></Grid.ColumnDefinitions>
+  <Grid Grid.Column="1" ClipToBounds="True" IsHitTestVisible="False">
+   <Rectangle Fill="{DynamicResource Sky}"/>
+   <Rectangle Fill="{DynamicResource Tide}"/>
+   <Viewbox Stretch="Fill">
+    <Canvas Name="Contours" Width="1000" Height="800"/>
+   </Viewbox>
+  </Grid>
   <Border Background="{DynamicResource Rail}" BorderThickness="0,0,1,0" BorderBrush="{DynamicResource Edge}" Padding="14,24,14,18">
    <DockPanel>
-    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="10,0,0,24">
-     <Border CornerRadius="11" Width="36" Height="36">
-      <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-       <GradientStop Color="#977DFF"/><GradientStop Color="#5230D0" Offset="1"/>
-      </LinearGradientBrush></Border.Background>
-      <Path Data="M25,8 L15,8 Q7,8 8,15 Q9,19 16,18 L21,17 Q29,16 28,23 Q27,28 21,28 L11,28" StrokeThickness="3.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stroke="White"/>
-     </Border>
-     <TextBlock Text="Synapse" FontSize="22" FontWeight="Bold" Margin="10,0,0,1" VerticalAlignment="Center"/>
+    <StackPanel Name="Brand" DockPanel.Dock="Top" Orientation="Horizontal" Margin="10,0,0,24" Background="Transparent">
+     <Control x:Name="BrandMark" Template="{StaticResource SynapseMark}" Focusable="False" Width="36" Height="36" RenderTransformOrigin=".5,.5"/>
+     <TextBlock x:Name="BrandName" Text="Synapse" FontFamily="Georgia, Cambria" FontSize="23" FontStyle="Italic" FontWeight="Bold" Margin="10,0,0,1" VerticalAlignment="Center"/>
     </StackPanel>
     <StackPanel DockPanel.Dock="Bottom">
      <StackPanel Name="Preferences"/>
@@ -44,7 +58,7 @@
    </StackPanel>
    <Grid Name="PageHeader" DockPanel.Dock="Top" Margin="32,6,32,24" MaxWidth="1100">
     <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-    <TextBlock x:Name="Heading" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="30" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+    <TextBlock x:Name="Heading" FontFamily="Georgia, Cambria" FontSize="32" FontWeight="Normal" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
     <ComboBox Grid.Column="1" x:Name="Picker" Width="210" Margin="12,0,0,0" VerticalAlignment="Center" AutomationProperties.Name="Current deck"/>
    </Grid>
    <DockPanel DockPanel.Dock="Bottom" Margin="32,4,24,12">
@@ -55,5 +69,24 @@
     <StackPanel x:Name="Body" Margin="0,0,16,15" MaxWidth="1100"/>
    </ScrollViewer>
   </DockPanel>
+  <Grid Name="Opening" Grid.ColumnSpan="2" Visibility="Collapsed" ClipToBounds="True" Background="Transparent">
+   <Grid Name="Veil" Background="{DynamicResource Canvas}">
+    <Rectangle Fill="{DynamicResource Sky}"/>
+    <Rectangle Fill="{DynamicResource Tide}"/>
+    <Grid HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,100" Width="650" Height="500">
+     <Ellipse Width="630" Height="430">
+      <Ellipse.Fill><RadialGradientBrush>
+       <GradientStop Color="#427D68FF" Offset="0"/>
+       <GradientStop Color="#007D68FF" Offset="1"/>
+      </RadialGradientBrush></Ellipse.Fill>
+     </Ellipse>
+     <Canvas Name="Orbits" Width="620" Height="400" RenderTransformOrigin=".5,.5"/>
+     <TextBlock Name="OpeningTitle" Text="Synapse" Foreground="{DynamicResource Ink}" HorizontalAlignment="Center" VerticalAlignment="Center"
+        Margin="0,385,0,0" FontFamily="Georgia, Cambria" FontSize="53" FontStyle="Italic" FontWeight="Bold"/>
+    </Grid>
+   </Grid>
+   <Control Name="OpeningMark" Template="{StaticResource SynapseMark}" Width="100" Height="100" Margin="0,0,0,100"
+            HorizontalAlignment="Center" VerticalAlignment="Center" Focusable="False" RenderTransformOrigin=".5,.5"/>
+  </Grid>
  </Grid>
 </Window>

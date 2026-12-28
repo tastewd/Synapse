@@ -1,6 +1,7 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using Microsoft.Win32;
 namespace Synapse;
 
@@ -8,38 +9,79 @@ public partial class Shell
 {
     void LibraryPage()
     {
-        var p = Box(); Section(p, D.Name); Hint(p, string.Join("   /   ", new[] { D.Subject, D.Topic }.Where(x => x != "")));
+        var p = Box();
+        Section(p, D.Name);
+        var details = new[] { D.Subject, D.Topic, CountLabel(Cards.Count, "card"), CountLabel(Sources.Count(), "source") };
+        Hint(p, string.Join("   ·   ", details.Where(x => x.Length > 0)));
         var r = Row(p);
-        Btn(r, "+ New deck", () => DeckEditor(null), true); Btn(r, "Edit deck", () => DeckEditor(D));
-        Btn(r, "Archive", () =>
+        WithIcon(Btn(r, "New deck", () => DeckEditor(null), true), "\uE710");
+        Btn(r, "Edit deck", () => DeckEditor(D));
+        var delete = Btn(r, "Delete deck", () =>
         {
-            if (Confirm($"Hide {Cards.Count} cards and {Sources.Count()} sources? You can restore this deck from your library.", "Archive", "Archive this deck?")) Change(() => s.Decks[s.Decks.IndexOf(D)] = D with { Archived = true });
+            var deck = D;
+            string message = $"This removes “{deck.Name}”, its {CountLabel(s.Cards.Count(c => c.Deck == deck.Id), "card")}, " +
+                $"{CountLabel(Sources.Count(), "source")}, tutor conversations, exams and study history. This can’t be undone.";
+            if (Confirm(message, "Delete deck", "Delete this deck?")) Change(() => s.DeleteDeck(deck.Id));
         });
-        ArchivedDecks(p);
-        p = Box(); Section(p, "Add to this deck"); Hint(p, "Use a trusted file. Check text order and page labels before generating cards.");
-        r = Row(p); Btn(r, "Import document", () =>
+        delete.Foreground = B("Miss");
+
+        p.Children.Add(new Border { Height = 1, Background = B("Edge"), Margin = new(0, 14, 0, 14) });
+        r = Row(p);
+        WithIcon(Btn(r, "Import document", () =>
         {
             OpenFileDialog f = new() { Filter = "Study materials|*.txt;*.md;*.docx;*.pdf" };
-            if (f.ShowDialog() == true) _ = Run(async ct => { var body = await Task.Run(() => Documents.Extract(f.FileName, ct)); ct.ThrowIfCancellationRequested(); Note(null, Path.GetFileName(f.FileName), body); Status.Text = "Preview • Save to keep this text."; }, true);
-        }, true); Btn(r, "Paste or write notes", () => Note(null, "", "")); Btn(r, "Manual card", () => Edit(null));
-        Section(Body, "Sources & notes");
-        var find = Field(Body, "Find text in this deck"); var list = new StackPanel(); Body.Children.Add(list);
+            if (f.ShowDialog() == true) _ = Run(async ct =>
+            {
+                var body = await Task.Run(() => Documents.Extract(f.FileName, ct));
+                ct.ThrowIfCancellationRequested();
+                Note(null, Path.GetFileName(f.FileName), body);
+                Status.Text = "Check the text and page order before saving.";
+            }, true);
+        }), "\uE8E5");
+        Btn(r, "Paste or write notes", () => Note(null, "", ""));
+        Btn(r, "Manual card", () => Edit(null));
+
+        var header = new DockPanel { Margin = new(0, 4, 0, 12) };
+        Body.Children.Add(header);
+        var sources = Sources.Reverse().ToArray();
+        if (sources.Length > 0)
+        {
+            var make = Btn(header, "Make cards", () => Generate(sources), true);
+            WithIcon(make, "\uE7B8");
+            DockPanel.SetDock(make, Dock.Right);
+        }
+        Section(header, "Sources & notes").VerticalAlignment = VerticalAlignment.Center;
+        if (sources.Length == 0) { Hint(Body, "Import a document or save a note to make cards from it."); return; }
+        var find = Field(Body, "Find text in this deck");
+        var list = new StackPanel();
+        Body.Children.Add(list);
+        int take = 40;
         void Filter()
         {
             list.Children.Clear();
-            foreach (var a in Sources.Reverse().Where(a => a.Title.Contains(find.Text, StringComparison.OrdinalIgnoreCase) || a.Body.Contains(find.Text, StringComparison.OrdinalIgnoreCase)).Take(40))
+            var found = sources.Where(a => a.Title.Contains(find.Text, StringComparison.OrdinalIgnoreCase) ||
+                a.Body.Contains(find.Text, StringComparison.OrdinalIgnoreCase)).Take(take + 1).ToArray();
+            if (found.Length == 0) Hint(list, "No sources match your search.");
+            foreach (var a in found.Take(take))
             {
-                var v = Box(list); Section(v, a.Title); Hint(v, a.Body[..Math.Min(200, a.Body.Length)]);
-                var line = Row(v); Btn(line, "Make cards", () => Generate(a), true); Btn(line, "Read / edit", () => Note(a, a.Title, a.Body));
+                var v = Box(list);
+                T(v, a.Title, 17, "Ink", true);
+                var preview = a.Body[..Math.Min(200, a.Body.Length)].ReplaceLineEndings(" ").Trim();
+                T(v, preview + (a.Body.Length > 200 ? "…" : ""), 15, "Muted");
+                var line = Row(v);
+                Btn(line, "Read / edit", () => Note(a, a.Title, a.Body));
                 Btn(line, "Remove", () =>
                 {
-                    if (s.Cards.Concat(s.Drafts).Any(c => c.SourceId == a.Id)) throw new Exception("Cards still cite this version. Keep it for reference.");
-                    if (Confirm("Remove this saved text? Existing tutor excerpts will remain.")) Change(() => s.Sources.Remove(a));
+                    if (s.Cards.Any(c => c.SourceId == a.Id)) throw new Exception("Cards still cite this version. Keep it for reference.");
+                    if (Confirm("Existing tutor excerpts will remain.", "Remove", "Remove this saved text?")) Change(() => s.Sources.Remove(a));
                 });
             }
+            if (found.Length > take) Btn(list, "Show more", () => { take += 40; Filter(); });
         }
-        find.TextChanged += (_, _) => Filter(); Filter();
+        find.TextChanged += (_, _) => { take = 40; Filter(); };
+        Filter();
     }
+
     void DeckEditor(Deck? old)
     {
         Clear(old == null ? "New deck" : "Edit deck"); var p = Box(); var name = Field(p, "Deck name", old?.Name ?? "");
@@ -57,7 +99,7 @@ public partial class Shell
     void Note(Source? src, string name, string text)
     {
         Clear("Source editor"); var p = Box(); var title = Field(p, "Title", name); var body = Field(p, "Extracted text or notes", text, 10);
-        bool cited = src != null && s.Cards.Concat(s.Drafts).Any(c => c.SourceId == src.Id);
+        bool cited = src != null && s.Cards.Any(c => c.SourceId == src.Id);
         Btn(p, cited ? "Save as new copy" : "Save text", () =>
         {
             var a = new Source(cited || src == null ? Library.Id() : src.Id, s.Current, Required(title), Required(body));
@@ -70,31 +112,45 @@ public partial class Shell
         if (Cards.Count > 0) WithIcon(Btn(row, "Study this deck", () => ShowPage("Study"), true), "\uE768");
         WithIcon(Btn(row, "New card", () => Edit(null), Cards.Count == 0), "\uE710");
         row.Margin = new(0, 0, 0, 16);
-        foreach (var c in s.Drafts.Where(x => x.Deck == s.Current).Take(25))
-        {
-            var p = Box(); Hint(p, "DRAFT   •   " + c.Origin); Section(p, c.Front); T(p, c.Back); Hint(p, c.Reference);
-            var r = Row(p); Btn(r, "Review", () => Edit(c, true), true); Btn(r, "Discard", () => Change(() => s.Drafts.Remove(c)));
-        }
-        var query = Field(Body, "Search prompts, answers and tags"); var list = new StackPanel(); Body.Children.Add(list);
+        var query = Field(Body, "Search questions and tags");
+        var list = new StackPanel();
+        Body.Children.Add(list);
         int take = 30;
         void Filter()
         {
             list.Children.Clear();
-            var all = s.Cards.Where(x => x.Deck == s.Current && ($"{x.Front} {x.Back} {x.Tags}").Contains(query.Text, StringComparison.OrdinalIgnoreCase)).Reverse().ToList();
+            var all = Cards.Where(x => $"{x.Front} {x.Tags}".Contains(query.Text, StringComparison.OrdinalIgnoreCase)).Reverse().ToList();
+            if (all.Count == 0) Hint(list, Cards.Count == 0 ? "Add a question or make cards from your library." : "No matching questions.");
             foreach (var c in all.Take(take))
             {
-                var p = Box(list); Hint(p, c.Archived ? "Archived" : (schedule.ContainsKey(c.Id) ? "Practiced" : "New"));
-                Section(p, c.Front); T(p, c.Back); var r = Row(p); Btn(r, "Edit", () => Edit(c));
-                Btn(r, c.Archived ? "Restore" : "Archive", () => Change(() => s.Cards[s.Cards.IndexOf(c)] = c with { Archived = !c.Archived }));
-                Btn(r, "Delete", () => { if (Confirm("Delete this card? Past reviews and saved exam questions remain.")) Change(() => s.Cards.Remove(c)); });
+                var p = Box(list);
+                var layout = new DockPanel();
+                p.Children.Add(layout);
+                var actions = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+                DockPanel.SetDock(actions, Dock.Right);
+                layout.Children.Add(actions);
+                var details = new StackPanel { Margin = new(0, 0, 20, 0) };
+                layout.Children.Add(details);
+                string status = schedule.ContainsKey(c.Id) ? "Practiced" : "New";
+                T(details, c.Origin == "Manual" ? status : $"{status}   ·   AI generated", 13, "Accent", true);
+                Reading(details, c.Front, 20).Margin = new(0);
+                if (list.Children.Count <= 5) Enter((Border)p.Parent, 10, list.Children.Count * 25);
+                Btn(actions, "Edit", () => Edit(c));
+                Btn(actions, "Delete", () =>
+                {
+                    if (Confirm("Past study history and saved exam questions will remain.", "Delete", "Delete this card?"))
+                        Change(() => s.Cards.Remove(c));
+                }).Foreground = B("Miss");
             }
             if (all.Count > take) Btn(list, "Show more", () => { take += 30; Filter(); });
         }
-        query.TextChanged += (_, _) => Filter(); Filter();
+        query.TextChanged += (_, _) => { take = 30; Filter(); };
+        Filter();
     }
-    void Edit(Card? old, bool draft = false)
+
+    void Edit(Card? old, bool create = false)
     {
-        Clear(draft ? "Review draft" : "Card editor"); var p = Box();
+        Clear(old == null || create ? "New card" : "Edit card"); var p = Box();
         if (old != null)
         {
             Hint(p, old.Origin + "   •   " + old.Difficulty);
@@ -107,13 +163,13 @@ public partial class Shell
         var alt = Field(more, "Alternative answers separated by |", old?.Alternatives ?? "");
         var ex = Field(more, "Explanation", old?.Explanation ?? "", 2); var tags = Field(more, "Tags", old?.Tags ?? "");
         var choices = Field(more, "Choices, one per line • optional", string.Join("\n", old?.Options ?? []), 2);
-        Btn(actions, draft ? "Approve & add" : "Save card", () =>
+        Btn(actions, "Save card", () =>
         {
             var opts = choices.Text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
             var card = (old ?? new Card(Library.Id(), s.Current, "", "", Language: s.Language)) with { Front = Required(q), Back = Required(a), Alternatives = alt.Text, Explanation = ex.Text, Tags = tags.Text, Options = opts.Length == 0 ? null : opts };
             if (opts.Length > 0 && (opts.Length < 2 || opts.DistinctBy(Learning.Key).Count() != opts.Length || !opts.Contains(card.Back))) throw new Exception("Include the exact answer and at least one distinct alternative.");
             if (Cards.Any(c => c.Id != card.Id && Learning.Key(c.Front) == Learning.Key(card.Front))) throw new Exception("This question already exists.");
-            Change(() => { if (draft) s.Drafts.Remove(old!); if (draft || old == null) s.Cards.Add(card); else s.Cards[s.Cards.IndexOf(old)] = card; }, "Flashcards");
+            Change(() => { if (create || old == null) s.Cards.Add(card); else s.Cards[s.Cards.IndexOf(old)] = card; }, "Flashcards");
         }, true);
         var toggle = Btn(actions, "More options", () => more.Visibility = more.IsVisible ? Visibility.Collapsed : Visibility.Visible);
         more.IsVisibleChanged += (_, _) => toggle.Content = more.IsVisible ? "Fewer options" : "More options";
@@ -121,39 +177,73 @@ public partial class Shell
         Btn(actions, "Cancel", () => ShowPage(page));
         q.Loaded += (_, _) => q.Focus();
     }
-    void Generate(Source src)
+    void Generate(Source[] sources)
     {
-        Clear("Create a practice set"); var p = Box(); Section(p, src.Title); Hint(p, "AI drafts need your approval. Only the selected source and these instructions are sent.");
-        var count = Field(p, "Number of drafts", "5"); var form = Pick(p, "Question type", ["Flashcard", "Definition", "Fill in the blank", "True or false", "Pick an answer", "Concept explanation", "Comparison", "Application"]);
-        var difficulty = Pick(p, "Difficulty", ["Standard", "Easy", "Challenging"]); var goal = Field(p, "Learning objective", D.Topic);
-        var lang = Pick(p, "Language", ["English", "Filipino"], s.Language);
-        Btn(p, "Generate drafts", () => _ = Run(async ct =>
+        Clear("Make cards");
+        var p = Box();
+        var header = new DockPanel();
+        p.Children.Add(header);
+        var selection = new List<CheckBox>();
+        var all = Btn(header, "Clear all", () =>
         {
-            int target = N(count, 1, 1000), made = 0; string type = form.SelectedIndex == 4 ? "Multiple choice" : form.Text, language = lang.Text, level = difficulty.Text;
-            int size = Math.Clamp((s.AI.Context - s.AI.Output - 600) / 3, 100, 7000);
-            var parts = Documents.Chunks(src.Body, size).Where(x => !string.IsNullOrWhiteSpace(x)).ToArray();
-            int jobs = Math.Min(parts.Length, target);
-            for (int i = 0; i < Math.Max(jobs, (target + 3) / 4) && made < target; i++)
+            bool check = selection.Any(c => c.IsChecked != true);
+            foreach (var box in selection) box.IsChecked = check;
+        });
+        DockPanel.SetDock(all, Dock.Right);
+        var label = Section(header, "Sources");
+        label.VerticalAlignment = VerticalAlignment.Center;
+        var choices = new StackPanel();
+        p.Children.Add(new ScrollViewer { Content = choices, MaxHeight = 168, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
+        foreach (var src in sources)
+        {
+            var check = new CheckBox
             {
-                var chunk = parts[(int)((long)(i % jobs) * parts.Length / jobs)];
-                int need = Math.Min(4, (int)Math.Ceiling((target - made) / (double)Math.Max(1, jobs - i)));
-                Status.Text = $"Saved {made} of {target} drafts. Reading section {i + 1}…";
-                for (int retry = 0; retry < 2; retry++)
-                {
-                    string prompt = $"Create {need} {level} {type} questions in {language}. Goal: {goal.Text[..Math.Min(300, goal.Text.Length)]}. Return only a JSON array of objects. Fields: question, answer, alternatives (string separated by | or empty), explanation, quote (verbatim substring of source, at least 5 characters), options (array of four unique strings for multiple choice, two for true or false, including exact answer). Source:\n" + chunk;
-                    var reply = await Provider.Request(s.AI, prompt, ct); ct.ThrowIfCancellationRequested();
-                    List<Card> drafts;
-                    try { drafts = Provider.Parse(reply, src, chunk, language, type, level, s.AI.Model); } catch (Exception e) when (e is System.Text.Json.JsonException or InvalidOperationException) { drafts = []; }
-                    int before = made;
-                    foreach (var c in drafts.Take(need))
-                    {
-                        if (s.Cards.Concat(s.Drafts).Any(x => x.Deck == s.Current && Learning.Key(x.Front) == Learning.Key(c.Front))) continue;
-                        s.Drafts.Add(c); made++;
-                    }
-                    if (made > before) { await Save(); break; }
-                }
-            }
-            ShowPage("Flashcards"); Status.Text = $"{made} of {target} drafts saved. Missing items were invalid, duplicates or unsupported. Review before studying.";
+                Content = new TextBlock { Text = src.Title, TextWrapping = TextWrapping.Wrap },
+                IsChecked = true, Tag = src
+            };
+            System.Windows.Automation.AutomationProperties.SetName(check, src.Title);
+            selection.Add(check);
+            choices.Children.Add(check);
+        }
+
+        p = Box();
+        Hint(p, "Only selected text and instructions go to your AI. Cards are saved directly to this deck. AI can make mistakes.");
+        var options = new UniformGrid { Columns = 2 };
+        p.Children.Add(options);
+        StackPanel Cell()
+        {
+            var cell = new StackPanel { Margin = new(0, 0, 6, 0) };
+            options.Children.Add(cell);
+            return cell;
+        }
+        var count = Field(Cell(), "Total cards", "5");
+        var form = Pick(Cell(), "Question type", ["Flashcard", "Definition", "Fill in the blank", "True or false", "Pick an answer", "Concept explanation", "Comparison", "Application"]);
+        var difficulty = Pick(Cell(), "Difficulty", ["Standard", "Easy", "Challenging"]);
+        var lang = Pick(Cell(), "Language", ["English", "Filipino"], s.Language);
+        var goal = Field(p, "Learning objective (optional)", D.Topic);
+        var actions = Row(p);
+        var generate = Btn(actions, "Generate cards", () => _ = Run(async ct =>
+        {
+            if (!s.AI.Enabled) throw new Exception("Enable an AI connection in Settings to generate cards.");
+            var selected = selection.Where(b => b.IsChecked == true).Select(b => (Source)b.Tag).ToArray();
+            var request = new CardRequest(N(count, 1, 1000), form.SelectedIndex == 4 ? "Multiple choice" : form.Text,
+                lang.Text, difficulty.Text, goal.Text);
+            int made = await Generation.Create(s, selected, request, (prompt, token) => Provider.Request(s.AI, prompt, token),
+                Save, n => Status.Text = $"Generating cards   ·   {n} of {request.Count} saved", ct);
+            if (made > 0) ShowPage("Flashcards");
+            Status.Text = $"{made} of {request.Count} cards saved." +
+                (made < request.Count ? " The model returned too few usable questions. Try another source or objective." : "");
         }, true), true);
+        Btn(actions, "Cancel", () => ShowPage("Library"));
+        void UpdateSelection()
+        {
+            int n = selection.Count(b => b.IsChecked == true);
+            label.Text = $"Sources   ·   {n} of {sources.Length}";
+            all.Content = n == sources.Length ? "Clear all" : "Select all";
+            generate.IsEnabled = n > 0;
+        }
+        foreach (var box in selection) box.Click += (_, _) => UpdateSelection();
+        all.Click += (_, _) => UpdateSelection();
+        UpdateSelection();
     }
 }

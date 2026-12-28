@@ -2,7 +2,7 @@
 
 [Overview](../README.md) · [Security](../SECURITY.md) · [Provider tests](validation.md) · [Data model](data.md)
 
-## From a lesson to a verifiable draft
+## From sources to study cards
 
 1. **Select and inspect.** Permit pasted text, plain text, Markdown, PDF and DOCX. Verify file type, size, text encoding and parser limits. Reject unsupported, locked or damaged inputs with a reason. Treat all content as untrusted. Importing does not contact a model.
 2. **Extract locally.** Preserve Unicode, page boundaries, headings, paragraphs, lists, table labels, units, equations and negations where possible. Normalize line endings and remove clearly repeated decorations only in a derived view. Retain a mapping to the original extracted text. Show the preview before generation.
@@ -10,7 +10,7 @@
 4. **Partition.** Split on heading boundaries, then paragraphs and sentences. Start around 500–900 estimated tokens per chunk with up to one sentence of overlap. Split an oversized block with explicit bounds. Keep table headers with rows. Preserve the source version, locator, offsets, overlap and digest for every chunk. Deduplicate overlapping passages when retrieving or counting coverage.
 5. **Choose concepts.** Start with headings, user-selected objectives, named terms and text search. An optional model may propose concept labels linked to valid chunks. The student approves topic assignments. Restrict retrieval to chosen sources and versions before ranking. Diversify across sections. No embedding model is required.
 6. **Generate in batches.** Show scope, endpoint, requested language and count. Check the context budget for each request. Plan small batches, normally three to five items, with a measurable stop condition. Save valid work per completed batch. A shortage produces a count and reason. No open-ended retries.
-7. **Review and accept.** Validate form, evidence and policy before showing a draft beside its excerpt. Edit, reject, merge a duplicate or accept. Store the accepted revision and links together. A changed source is a new version. Older references either open the original excerpt or state why it is unavailable.
+7. **Save and study.** Validate form and quoted evidence before saving each batch. Reject duplicate questions and keep the citation with the card. Students can compare answers with sources in Edit. A changed source is a new version. Older references either open the original excerpt or state why it is unavailable.
 
 **Example.** A handout says “Plants take in carbon dioxide and release oxygen during photosynthesis.” The generated answer “oxygen” to “Which gas enters the plant during photosynthesis?” can pass a span check. Show the full sentence beside that answer. A reviewer should reject it or correct the answer to “carbon dioxide.” Exact source matching proves the sentence exists. It cannot establish that the model understood it.
 
@@ -60,7 +60,7 @@ Without an accurate counter, use a conservative UTF-8 byte estimate, a larger re
 | Send | Suggested initial limits are 5 seconds to connect, 120 seconds to first output, 60 seconds idle and 5 minutes overall per batch. Allow tuning for cold starts. Use bounded response size and memory |
 | Validate | Enforce maximum depth, lengths, allowed fields, unique property names, types, enums, count, language review, citation membership, span match and form invariants. Never execute markup or follow model-provided URLs |
 | Recover | At most two total generation attempts per batch. A local transient failure or invalid item may consume the single retry. Retry only failed entries, using compact validation errors. Respect Retry-After within the time budget. Never retry cancellation, authentication failure or uncertain billable work without consent |
-| Commit | Recheck that the job is active and the source version matches, then save validated drafts and the checkpoint atomically. Never insert raw failed text into the library or logs |
+| Commit | Recheck that the job is active and the source version matches, then save validated cards and the checkpoint atomically. Never insert raw failed text into the library or logs |
 | Resume | After restart offer explicit resume of incomplete parts. Recheck provider, budget and scope. Discard late results belonging to an old job generation |
 
 Use a short-lived, bounded per-library cache of validated draft results only when requested. Key by task, template, schema, model, provider, parameters, language, source versions, chunk digests and objective. Invalidate on changes, deletion or explicit regenerate. Do not cache grading, secrets or tutor turns across conversations. Send no library data as part of a connection test.
@@ -80,7 +80,7 @@ A card candidate carries a form, prompt, correct answer, optional alternatives, 
 | Comparison | Two named concepts and an explicit comparison dimension |
 | Application | Enough facts to solve the scenario and a reasoned answer |
 
-Compare normalized prompt and answer keys within topic and language. Flag similar wording using token overlap for human review. Do not merge concepts automatically. Reject unknown references, repeated options and missing answers. Partial success displays accepted draft count, discarded count, reasons and remaining work. Free-form answers require a rubric or self-review.
+Compare normalized prompt and answer keys within topic and language. Flag similar wording using token overlap for human review. Do not merge concepts automatically. Reject unknown references, repeated options and missing answers. Partial success displays saved card count, discarded count, reasons and remaining work. Free-form answers require a rubric or self-review.
 
 ## Tutor boundaries
 
@@ -88,4 +88,4 @@ Offer Explain, Simplify, Example, Compare, Guide me, Explain my mistake, Summari
 
 Separate **From your materials** with verified excerpt links from **Additional model explanation**. When sources are insufficient, state what is missing and offer a narrower selection or an explicitly labeled general explanation. The tutor cannot access hidden exam keys or unrelated notes. For structured output, buffer until complete. For prose, release only complete, bounded, validated sections with their references. If the adapter cannot frame them safely, display progress until final validation. Never expose internal reasoning streams.
 
-Save a useful explanation as an editable note or send a proposed card through the same draft inbox. Preserve provenance and source links. History is local and optional. When disconnected, retain access to saved turns and allow copying to notes. No tutor call is required to study.
+Save a useful explanation as an editable note or send a proposed card to the card editor. Preserve provenance and source links. History is local and optional. When disconnected, retain access to saved turns and allow copying to notes. No tutor call is required to study.

@@ -56,24 +56,4 @@ public static class Provider
         string reply = root.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString()?.Trim() ?? "";
         return reply.Length is > 0 and < 100000 ? reply : throw new Exception("No usable response. Try another model or output budget.");
     }
-    public static List<Card> Parse(string reply, Source src, string chunk, string lang, string form, string difficulty, string model)
-    {
-        var rows = JsonSerializer.Deserialize<List<Dictionary<string, JsonElement>>>(reply.Trim().Trim('`').Trim().Replace("json\n[", "["));
-        List<Card> result = [];
-        foreach (var row in rows ?? [])
-        {
-            string Get(string k) => row.TryGetValue(k, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString()!.Trim() : "";
-            var q = Get("question"); var a = Get("answer"); var quote = Get("quote"); var exp = Get("explanation");
-            if (q.Length is < 3 or > 1000 || a.Length is < 1 or > 2000 || exp.Length is < 1 or > 3000 || quote.Length is < 5 or > 1200 || !chunk.Contains(quote)) continue;
-            string[]? opts = null;
-            if (form == "Multiple choice" || form == "True or false")
-            {
-                if (!row.TryGetValue("options", out var o) || o.ValueKind != JsonValueKind.Array) continue;
-                opts = o.EnumerateArray().Select(x => x.GetString()?.Trim() ?? "").ToArray();
-                if (opts.Length != (form == "Multiple choice" ? 4 : 2) || opts.Any(string.IsNullOrWhiteSpace) || opts.DistinctBy(Learning.Key).Count() != opts.Length || !opts.Contains(a)) continue;
-            }
-            result.Add(new(Library.Id(), src.Deck, q, a, exp, quote, form, lang, difficulty, model, opts, Get("alternatives"), SourceId: src.Id));
-        }
-        return result;
-    }
 }

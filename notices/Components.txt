@@ -3,4 +3,5 @@ Microsoft .NET, WPF, Microsoft.Data.Sqlite and ProtectedData • Microsoft and .
 SQLitePCLRaw 3.0.2 • Eric Sink • Apache-2.0 • https://github.com/ericsink/SQLitePCL.raw
 SQLite 3.55.0 • public domain • https://sqlite.org
 PdfPig 0.1.16 • UglyToad and contributors • Apache-2.0 • https://github.com/UglyToad/PdfPig
+Markdig 1.8.0 • Alexandre Mutel • BSD-2-Clause • https://github.com/xoofx/markdig
 These license files refer to bundled components. They do not license student materials.

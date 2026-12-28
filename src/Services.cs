@@ -35,13 +35,14 @@ public class Store(string folder)
             return empty;
         }
         var library = Library.Read(data);
-        if (library.Version == 1)
+        bool upgrade = library.Version == 1;
+        if (upgrade)
         {
             if (library.RemoveExamples())
                 File.WriteAllText(Path.Combine(folder, "before-upgrade-" + Library.Id() + ".json"), Export(Library.Read(data)));
             library.Version = 2;
-            Save(library);
         }
+        if (library.ImportPendingCards() || upgrade) Save(library);
         return library;
     }
     public void Save(Library s)

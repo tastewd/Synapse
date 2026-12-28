@@ -10,14 +10,15 @@ public partial class App : Application
     {
         base.OnStartup(e);
         Shell.Palette(false);
+        bool testing = e.Args.Contains("--smoke-test");
         try
         {
-            if (!Single.WaitOne(0)) { Shell.Dialog("Synapse is already open", "Switch to the existing Synapse window to continue.", "OK", cancel: false); Shutdown(); return; }
+            if (!testing && !Single.WaitOne(0)) { Shell.Dialog("Synapse is already open", "Switch to the existing Synapse window to continue.", "OK", cancel: false); Shutdown(); return; }
         }
         catch (AbandonedMutexException) { }
         try
         {
-            if (e.Args.Contains("--smoke-test"))
+            if (testing)
             {
                 var temp = Directory.CreateTempSubdirectory();
                 try
@@ -34,8 +35,11 @@ public partial class App : Application
             }
             Store storage = new(Folder);
             var data = await Task.Run(storage.Load);
-            MainWindow = new Shell(storage, data); MainWindow.Show();
+            var shell = new Shell(storage, data);
+            MainWindow = shell;
+            shell.Loaded += (_, _) => shell.PlayIntro();
+            shell.Show();
         }
-        catch (Exception ex) { if (e.Args.Contains("--smoke-test")) { Console.Error.WriteLine(ex); Shutdown(1); return; } Shell.Dialog("Unable to open Synapse", ex.Message + "\nYour library has not been reset.", "Close", cancel: false); Shutdown(1); }
+        catch (Exception ex) { if (testing) { Console.Error.WriteLine(ex); Shutdown(1); return; } Shell.Dialog("Unable to open Synapse", ex.Message + "\nYour library has not been reset.", "Close", cancel: false); Shutdown(1); }
     }
 }

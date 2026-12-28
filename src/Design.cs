@@ -30,10 +30,12 @@ public partial class Shell
     {
         var resources = Application.Current.Resources;
         void Set(string name, string light, string night) => resources[name] = ColorOf(dark ? night : light);
-        Set("Canvas", "#F5F6FB", "#12131B");
-        Set("Rail", "#FCFCFF", "#191A24");
+        Set("Canvas", "#FAF8F6", "#141421");
+        resources["Sky"] = Glow(dark ? "#624F3C9B" : "#8CBDADFF", new(.82, .01), .68, .68);
+        resources["Tide"] = Glow(dark ? "#422A8D9B" : "#7F90DEDD", new(.84, 1.11), .83, .55);
+        Set("Rail", "#FEFDFB", "#191925");
         Set("Ink", "#1C1C33", "#F6F5FF");
-        Set("Surface", "#FFFFFF", "#20212E");
+        Set("Surface", "#FFFFFF", "#222331");
         Set("Field", "#FAFAFD", "#181923");
         Set("Soft", "#ECECF6", "#303143");
         Set("Muted", "#60627B", "#B0B2C9");
@@ -43,7 +45,6 @@ public partial class Shell
         Set("Selected", "#ECE8FF", "#373052");
         Set("Accent", "#5937CB", "#B7A6FF");
         Set("Primary", "#6242D8", "#7052DE");
-        Set("Focus", "#AC4D00", "#FFBD7C");
         Set("Good", "#08715D", "#6FE3C2");
         Set("GoodTint", "#E2F7EF", "#173C39");
         Set("Miss", "#A23E2B", "#FFAE98");
@@ -59,17 +60,17 @@ public partial class Shell
         });
     }
 
-    void Enter(FrameworkElement element, double offset = 12)
+    void Enter(FrameworkElement element, double offset = 12, int delay = 0)
     {
         element.BeginAnimation(OpacityProperty, null);
+        element.Opacity = 1;
         var move = new TranslateTransform();
         element.RenderTransform = move;
         if (!Motion) return;
-        element.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(150)) { FillBehavior = FillBehavior.Stop });
-        move.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(offset, 0, TimeSpan.FromMilliseconds(245))
-        {
-            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }, FillBehavior = FillBehavior.Stop
-        });
+        element.Opacity = 0;
+        element.BeginAnimation(OpacityProperty, Tween(0, 1, 175, delay));
+        move.Y = offset;
+        move.BeginAnimation(TranslateTransform.YProperty, Tween(offset, 0, 270, delay));
     }
 
     TextBlock Glyph(string glyph, int size = 17) => new()

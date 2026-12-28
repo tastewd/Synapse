@@ -16,6 +16,7 @@ public partial class Shell
 
     void Keys(object sender, KeyEventArgs e)
     {
+        if (Opening.IsVisible) { EndIntro(); e.Handled = true; return; }
         if (busy || e.IsRepeat || Keyboard.FocusedElement is TextBox or ComboBox or PasswordBox ||
             Picker.IsDropDownOpen || Keyboard.Modifiers != ModifierKeys.None) return;
         if (e.Key == Key.Space && shortcut != null && Keyboard.FocusedElement is not Button)
@@ -95,7 +96,7 @@ public partial class Shell
             symbol.Foreground = B(tone);
             tag.Children.Add(symbol);
             T(tag, fresh ? "New card" : "Practice", 14, tone, true).Margin = new(8, 0, 0, 0);
-            T(prompt, card.Front, 25, "Ink", true).Margin = new(0, 15, 0, 0);
+            Reading(prompt, card.Front, 25).Margin = new(0, 15, 0, 0);
 
             var area = new StackPanel();
             column.Children.Add(area);
@@ -133,8 +134,9 @@ public partial class Shell
                 ((Border)lower.Parent).Background = B(answer == null ? "Selected" : key + "Tint");
                 T(lower, answer == null ? "Answer" : correct ? "Correct" : "Not quite", 16, key, true);
                 if (answer != null && !correct) Hint(lower, "You chose  ·  " + answer);
-                T(lower, card.Back, 23, "Ink", true);
-                if (card.Explanation != "") T(lower, card.Explanation, 16);
+                if (card.Origin == "AI Tutor") RichText(lower, card.Back);
+                else Reading(lower, card.Back, 21, true);
+                if (card.Explanation != "") RichText(lower, card.Explanation);
                 if (card.Reference != "") Hint(lower, card.Reference);
 
                 var actions = Row(area);
@@ -151,11 +153,33 @@ public partial class Shell
                 }
                 if (s.AI.Enabled)
                 {
-                    Btn(actions, "Explain with AI", () => _ = Run(async ct =>
+                    Border? details = null;
+                    Button? explain = null;
+                    explain = Btn(actions, "Explain with AI", () =>
                     {
-                        var reply = await Provider.Request(s.AI, $"Explain this answer briefly in {s.Language}. Question: {card.Front} Key: {card.Back} Student response: {answer}", ct);
-                        T(area, "AI suggestion  ·  " + reply);
-                    }, true));
+                        if (details != null)
+                        {
+                            bool hide = details.Visibility == Visibility.Visible;
+                            details.Visibility = hide ? Visibility.Collapsed : Visibility.Visible;
+                            explain!.Content = hide ? "Show explanation" : "Hide explanation";
+                            if (!hide) Enter(details);
+                            return;
+                        }
+                        _ = Run(async ct =>
+                        {
+                            var reply = await Provider.Request(s.AI, $"Explain this answer briefly in {s.Language}. Question: {card.Front} Key: {card.Back} Student response: {answer}", ct);
+                            ct.ThrowIfCancellationRequested();
+                            var explanation = Box(area);
+                            details = (Border)explanation.Parent;
+                            details.Margin = new(0, 16, 0, 0);
+                            T(explanation, "AI explanation", 14, "Accent", true);
+                            RichText(explanation, reply);
+                            explain!.Content = "Hide explanation";
+                            Enter(details);
+                            details.Loaded += (_, _) => details.BringIntoView(new Rect(0, 0, 1,
+                                Math.Min(details.ActualHeight, Math.Max(100, Scroll.ViewportHeight - 90))));
+                        }, true);
+                    });
                 }
             }
 
@@ -168,6 +192,7 @@ public partial class Shell
                 var text = options[i];
                 var button = Btn(area, text, () => Check(text));
                 buttons.Add(button);
+                Enter(button, 10 + i * 3, Math.Min(i * 42, 168));
                 button.Background = B("Surface");
                 button.BorderBrush = B("Line");
                 button.HorizontalContentAlignment = HorizontalAlignment.Stretch;
@@ -217,6 +242,7 @@ public partial class Shell
             if (options.Length > 0) WithIcon(Btn(tools, "Type answer", () =>
             {
                 typed.Visibility = Visibility.Visible;
+                Enter(typed, 6);
                 entry.Focus();
             }), "\uE765");
             shortcut = () => Feedback(null, false);

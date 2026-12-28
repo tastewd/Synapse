@@ -14,32 +14,13 @@ public partial class Shell
 {
     static string CountLabel(int n, string noun) => $"{n} {noun}{(n == 1 ? "" : "s")}";
 
-    void ArchivedDecks(Panel parent)
-    {
-        var archived = s.Decks.Where(x => x.Archived).ToList();
-        if (archived.Count == 0) return;
-        Section(parent, "Archived decks").Margin = new(0, 24, 0, 8);
-        foreach (var deck in archived)
-        {
-            var row = new DockPanel { Margin = new(0, 4, 0, 4) };
-            parent.Children.Add(row);
-            var restore = Btn(row, "Restore", () => Change(() =>
-            {
-                s.Decks[s.Decks.IndexOf(deck)] = deck with { Archived = false };
-                s.Current = deck.Id;
-            }, "Library"));
-            DockPanel.SetDock(restore, Dock.Right);
-            T(row, deck.Name, 16, "Ink", true).VerticalAlignment = VerticalAlignment.Center;
-        }
-    }
-
     void EmptyLibrary()
     {
         var panel = Box();
         var center = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, Margin = new(0, 24, 0, 36) };
         panel.Children.Add(center);
         center.Children.Add(new CardArt { Height = 184, Margin = new(0, 0, 0, 14) });
-        T(center, s.Decks.Count == 0 ? "Create your first deck" : "No active decks", 28, "Ink", true).TextAlignment = TextAlignment.Center;
+        Reading(center, s.Decks.Count == 0 ? "Create your first deck" : "No active decks", 29).TextAlignment = TextAlignment.Center;
         var label = T(center, "Start with a question or turn your notes into flashcards.", 16, "Muted");
         label.TextAlignment = TextAlignment.Center;
         label.Margin = new(0, 2, 0, 20);
@@ -48,7 +29,7 @@ public partial class Shell
         add.HorizontalAlignment = HorizontalAlignment.Center;
         add.Padding = new(22, 13, 22, 13);
         Hint(Body, s.Decks.Count == 0 ? "0 decks" : "0 active decks");
-        ArchivedDecks(Body);
+        if (s.Decks.Count > 0) Btn(Row(Body), "Recover hidden items in Settings", () => ShowPage("Settings"));
     }
 
     void Home()
@@ -63,7 +44,7 @@ public partial class Shell
         var info = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new(6) };
         hero.Children.Add(info);
         T(info, count == 0 ? "GET STARTED" : "CONTINUE STUDYING", 12, "Accent", true);
-        T(info, D.Name, 30, "Ink", true);
+        Reading(info, D.Name, 32);
         Hint(info, string.Join("   ·   ", new[] { D.Subject, D.Topic, CountLabel(count, "card") }.Where(x => x != "")));
         var actions = Row(info);
         if (count == 0) WithIcon(Btn(actions, "Add a card", () => Edit(null), true), "\uE710");
@@ -110,6 +91,7 @@ public partial class Shell
             T(tile, deck.Name, 18, "Ink", true);
             Hint(tile, CountLabel(active[deck.Id].Count(), "card"));
             button.Content = tile;
+            if (i <= 6) Enter(button, 14, i * 35);
             System.Windows.Automation.AutomationProperties.SetName(button, "Open " + deck.Name);
         }
         if (Sources.Any())

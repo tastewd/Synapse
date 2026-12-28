@@ -11,6 +11,7 @@ public partial class Shell : Window
     Library s;
     string page = "Home";
     bool loading, busy;
+    bool? darkTheme;
     CancellationTokenSource? cancel;
     readonly string[] pages = ["Home", "Library", "Flashcards", "Study", "AI Tutor", "Examinations", "Analytics", "Settings"];
     readonly string[] icons = ["\uE80F", "\uE8F1", "\uE8A5", "\uE768", "\uE8BD", "\uE9D5", "\uE9D9", "\uE713"];
@@ -24,7 +25,10 @@ public partial class Shell : Window
     bool Due(Card c) => !schedule.TryGetValue(c.Id, out var a) || a.Next <= Now;
     public Shell(Store db, Library data)
     {
-        store = db; s = data; Palette(s.Dark); InitializeComponent();
+        store = db; s = data; InitializeComponent();
+        BuildContours();
+        Brand.MouseEnter += (_, _) => AnimateBrand();
+        Opening.MouseLeftButtonDown += (_, e) => { e.Handled = true; EndIntro(); };
         StateChanged += (_, _) => UpdateChrome();
         SizeChanged += (_, _) => PageHeader.Margin = ActualHeight < 650 ? new(32, 0, 32, 6) : new(32, 6, 32, 24);
         Picker.SelectionChanged += (_, _) => { if (!loading && !busy && Picker.SelectedItem is Deck d) { s.Current = d.Id; ShowPage(page); } };
@@ -37,9 +41,21 @@ public partial class Shell : Window
     void ShowPage(string name)
     {
         flushDraft = null;
+        bool moved = page != name;
         page = name;
         loading = true;
-        Palette(s.Dark);
+        if (darkTheme != s.Dark)
+        {
+            darkTheme = s.Dark;
+            Palette(s.Dark);
+        }
+        if (moved)
+        {
+            AnimateBrand();
+            var drift = new TranslateTransform();
+            Contours.RenderTransform = drift;
+            if (Motion) drift.BeginAnimation(TranslateTransform.YProperty, Tween(22, 0, 900));
+        }
         timer.Stop();
         Clear(name);
         Nav.Children.Clear();
@@ -87,6 +103,7 @@ public partial class Shell : Window
 
     void Clear(string h)
     {
+        if (Heading.Text != h) Enter(Heading, 7);
         Heading.Text = h;
         Body.Children.Clear();
         Scroll.ScrollToTop();

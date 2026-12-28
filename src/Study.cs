@@ -30,13 +30,13 @@ public partial class Shell
     {
         Clear("Practice exam"); timer.Stop(); if (tick != null) timer.Tick -= tick;
         var p = Box(); int i = e.Index; var c = e.Items[i];
-        var clock = T(p, "", 16, "Accent", true); Section(p, $"Question {i + 1} of {e.Items.Count}"); T(p, c.Front, 24);
+        var clock = T(p, "", 16, "Accent", true); Section(p, $"Question {i + 1} of {e.Items.Count}"); Reading(p, c.Front, 24);
         var a = Field(p, "Answer", e.Answers.GetValueOrDefault(i, ""), 2);
         Picker.IsEnabled = false;
         bool dirty = false;
         flushDraft = () => _ = Run(async _ => { await Save(); await Task.Yield(); var closing = Dispatcher.BeginInvoke(new Action(Close)); });
         a.TextChanged += (_, _) => { e.Answers[i] = a.Text; dirty = true; };
-        if (e.Immediate && e.Checked.Contains(i)) { a.IsReadOnly = true; T(p, c.Back + "   ·   " + c.Explanation); }
+        if (e.Immediate && e.Checked.Contains(i)) { a.IsReadOnly = true; RichText(p, c.Back + "\n\n" + c.Explanation); }
         void Go(int next) => _ = Run(async _ => { e.Index = next; await Save(); ExamPage(e); });
         void Submit()
         {
@@ -86,11 +86,11 @@ public partial class Shell
     {
         Clear($"Result   ·   {e.Score} / {e.Items.Count}");
         var missed = e.Items.Where((q, i) => !Learning.Match(q, e.Answers.GetValueOrDefault(i, ""))).ToList();
-        if (missed.Count > 0) Btn(Body, "Review missed questions", () => Practice(missed), true);
+        if (missed.Count > 0) Btn(Body, "Practice missed questions", () => Practice(missed), true);
         for (int i = 0; i < e.Items.Count; i++)
         {
             var q = e.Items[i]; string ans = e.Answers.GetValueOrDefault(i, ""); var p = Box();
-            Hint(p, Learning.Match(q, ans) ? "Correct" : "Needs review"); Section(p, q.Front); T(p, "Your answer   ·   " + ans); T(p, "Key   ·   " + q.Back); Hint(p, q.Explanation);
+            Hint(p, Learning.Match(q, ans) ? "Correct" : "Needs review"); Section(p, q.Front); T(p, "Your answer   ·   " + ans); T(p, "Key   ·   " + q.Back); RichText(p, q.Explanation);
         }
     }
 }

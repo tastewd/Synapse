@@ -30,10 +30,15 @@ public partial class Shell
         }, true), true);
         foreach (var msg in s.Chat.Where(m => m.Deck == s.Current).Reverse().Take(15))
         {
-            var v = Box(); Section(v, msg.Question); Hint(v, msg.Citation == "" ? "AI • General knowledge" : "AI • Verify against this excerpt"); T(v, msg.Reply);
+            var v = Box();
+            if (busy && msg == s.Chat.LastOrDefault())
+                v.Loaded += (_, _) => v.BringIntoView(new System.Windows.Rect(0, 0, 1, Math.Min(v.ActualHeight, Scroll.ViewportHeight)));
+            Section(v, msg.Question);
+            Hint(v, msg.Citation == "" ? "AI • General knowledge" : "AI • Verify against this excerpt");
+            RichText(v, msg.Reply);
             if (msg.Citation != "") Hint(v, msg.Citation);
             var row = Row(v); Btn(row, "Save as note", () => Note(null, msg.Question, msg.Reply + "\n" + msg.Citation));
-            Btn(row, "Make editable card", () => Edit(new Card(Library.Id(), s.Current, msg.Question, msg.Reply, Reference: msg.Citation, Origin: "AI Tutor"), true));
+            Btn(row, "Make editable card", () => Edit(new Card(Library.Id(), s.Current, msg.Question, msg.Reply, Reference: msg.Citation, Origin: "AI Tutor"), create: true));
             Btn(row, "Remove", () => Change(() => s.Chat.Remove(msg)));
         }
     }
@@ -60,6 +65,18 @@ public partial class Shell
         Btn(r, "Test saved model", () => _ = Run(async ct => { await Provider.Request(s.AI, "Reply with OK", ct); Status.Text = "Generation succeeded."; }, true));
         Btn(r, "Disable AI", () => Change(() => s.AI = a with { Enabled = false }));
         Btn(r, "Forget key", () => { Provider.Key(Required(url), ""); Status.Text = "Key removed."; });
+        int hiddenDecks = s.Decks.Count(d => d.Archived), hiddenCards = s.Cards.Count(c => c.Archived);
+        if (hiddenDecks + hiddenCards > 0)
+        {
+            p = Box();
+            Section(p, "Hidden in an earlier version");
+            Hint(p, $"{CountLabel(hiddenDecks, "deck")} and {CountLabel(hiddenCards, "card")} are still hidden. You can return them to your library.");
+            Btn(Row(p), "Recover hidden items", () => Change(() =>
+            {
+                s.Decks = s.Decks.Select(d => d with { Archived = false }).ToList();
+                s.Cards = s.Cards.Select(c => c with { Archived = false }).ToList();
+            }, "Library"));
+        }
         p = Box(); Section(p, "Library data"); Hint(p, App.Folder + "   •   Study data and exports are unencrypted. Backups include tutor history and exclude provider settings and keys.");
         r = Row(p);
         Btn(r, "Export JSON backup", () =>
@@ -74,7 +91,7 @@ public partial class Shell
             _ = Run(async _ =>
             {
                 var lib = await Task.Run(() => Library.Read(File.ReadAllText(f.FileName)));
-                lib.AI = new(); lib.Version = 2;
+                lib.AI = new(); lib.Version = 2; lib.ImportPendingCards();
                 if (lib.History.Any(x => x.Rating is < 0 or > 4)) throw new InvalidDataException();
                 if (!Confirm($"Replace this library with {lib.Cards.Count} cards? A recovery copy will be stored locally.")) return;
                 var path = Path.Combine(App.Folder, "before-restore-" + Library.Id() + ".json");
