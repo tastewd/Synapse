@@ -2,6 +2,8 @@
 
 Synapse is a native Windows 11 study app. Keep notes and flashcards together, practise with hints, then try the same questions in a written exam. Your library lives on your PC, and you can study offline without an account or an AI model.
 
+**Optional AI uses BYOK (Bring Your Own Key).** Synapse does not include an API key or AI credits. Enter your own API key in **Settings** if your provider requires one. Offline study works without a key.
+
 ## [Download Synapse for Windows (.exe)](https://github.com/tastewd/Synapse/releases/latest/download/Synapse-Setup.exe)
 
 Run **Synapse-Setup.exe**, then open **Synapse** from the Start menu. No GitHub account or separate .NET installation is needed.
