@@ -8,9 +8,9 @@ Synapse is a native Windows 11 study app. Keep notes and flashcards together, pr
 
 Run **Synapse-Setup.exe**, then open **Synapse** from the Start menu. No GitHub account or separate .NET installation is needed.
 
-**Windows 11 x64 · 0.3.0 development preview** · The installer is unsigned, so Windows may show a publisher warning.
+**Windows 11 x64 · 0.4.0 development preview** · The installer is unsigned, so Windows may show a publisher warning.
 
-[All releases](https://github.com/tastewd/Synapse/releases) · [Watch the demos](#demos) · [Set up optional AI](#optional-ai) · [Build from source](#build-from-source)
+[Portable ZIP](https://github.com/tastewd/Synapse/releases/latest/download/Synapse-Windows-x64.zip) · [All releases](https://github.com/tastewd/Synapse/releases) · [Watch the demos](#demos) · [Set up optional AI](#optional-ai) · [Build from source](#build-from-source)
 
 ![Synapse Home in dark mode with an Astronomy deck, a daily goal of 10 reviews and recent study materials](docs/media/home.png)
 
@@ -40,9 +40,11 @@ Use the number keys to choose an option. With focus outside the controls, press 
 
 ### Take a practice exam
 
-Open **Examinations** and set the timer to zero for untimed practice. Write an answer, flag it for another look and move on. Synapse autosaves answers. A timed exam keeps running if you close the window.
+Open **Examinations** to pick up your most recently saved unfinished exam, even if you’ve switched decks. Synapse restores the question and your answer. Use **Previous** and **Next** to move through the paper.
 
-![Starting an untimed three-question exam, answering the first question, flagging it and moving to question two](docs/media/exam.gif)
+Choose **Save & exit** to start another exam, switch decks, continue an older attempt or see results. Set the timer to zero for untimed practice. A timed exam keeps running if you close the window.
+
+![Starting an exam, saving progress and returning to the second question with the answer restored](docs/media/exam.gif)
 
 Grading uses exact matches against the saved answer and accepted alternatives. After submission, choose **Practice missed questions** to review mistakes.
 
@@ -54,6 +56,14 @@ Connect a compatible chat completions server to generate flashcards, ask the tut
 2. Select **Enable & save**, then **Test saved model**.
 3. Open **Library → Make cards**, select your sources and set the total number of cards. Choose **Generate cards**.
 4. Open **Flashcards → Edit** to check each answer against its source. Saved cards remain available when the server stops.
+
+### Chat with the tutor
+
+Open **AI Tutor** and type a question. Press **Enter** to send or **Shift + Enter** for a new line. Choose a source to ask about your notes, or use **General knowledge**. The sliders beside the source let you change the teaching style and level.
+
+![Example chat with simulated replies about Mercury’s orbit and a follow-up comparing it with Earth’s](docs/media/tutor.png)
+
+Each deck has its own chat history. **New chat** starts a separate conversation. The tutor can send up to eight recent exchanges from the same chat and source to your configured server. Changing sources starts fresh context. Check answers against the **Source** excerpt when available.
 
 AI requests send prompts and relevant study material to the configured server. Synapse asks for confirmation before contacting a non-loopback address. A local server can still forward requests elsewhere.
 

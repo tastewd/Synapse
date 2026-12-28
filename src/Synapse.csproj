@@ -7,7 +7,7 @@
 <EnableWindowsTargeting>true</EnableWindowsTargeting>
 <ImplicitUsings>enable</ImplicitUsings>
 <Nullable>enable</Nullable>
-<Version>0.3.0</Version>
+<Version>0.4.0</Version>
 </PropertyGroup>
 <ItemGroup>
 <Content Include="../notices/*" Link="notices/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />

@@ -65,9 +65,12 @@
     <Button DockPanel.Dock="Right" x:Name="Cancel" Visibility="Collapsed" Content="Cancel"/>
     <TextBlock x:Name="Status" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource Muted}" FontSize="13" AutomationProperties.LiveSetting="Polite"/>
    </DockPanel>
+   <Grid>
+   <Grid Name="ChatHost" Visibility="Collapsed" Margin="30,0,30,8"/>
    <ScrollViewer x:Name="Scroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="32,0,16,0">
     <StackPanel x:Name="Body" Margin="0,0,16,15" MaxWidth="1100"/>
    </ScrollViewer>
+   </Grid>
   </DockPanel>
   <Grid Name="Opening" Grid.ColumnSpan="2" Visibility="Collapsed" ClipToBounds="True" Background="Transparent">
    <Grid Name="Veil" Background="{DynamicResource Canvas}">

@@ -59,7 +59,7 @@ public partial class Shell
         DockPanel.SetDock(score, Dock.Right);
         T(goal, "Daily goal", 17, "Ink", true);
         Bar(today, done, s.Goal);
-        if (s.Exams.Any(e => e.Finished == null && s.Decks.Any(d => !d.Archived && d.Id == e.Deck))) Btn(today, "Resume practice exam", () => ShowPage("Examinations"));
+        if (s.PendingExams().Any()) Btn(today, "Resume practice exam", () => ShowPage("Examinations"));
 
         var header = new DockPanel { Margin = new(0, 0, 0, 12) };
         Body.Children.Add(header);

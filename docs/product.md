@@ -14,8 +14,8 @@ The visual anchor is a quiet reading surface. Keep a compact navigation rail on 
 | Library | Organize and locate a lesson | Subject tree, topic and subtopic moves, notes editor, source versions, decks, search, tags, multi-source generation, delete, export and restore. Show dependent item counts before removal |
 | Flashcards | Create, review and maintain items | Deck selector, manual card creation, questions, tags, edit and delete. Validated AI cards are immediately available for practice. |
 | Study | Practice with a clear end | Start directly on a card. Choose, type or reveal in place. Offer a retry for missed cards at the end |
-| AI Tutor | Understand the active topic | Choose source scope, level, language and hint depth. Offline shows saved conversations and a link to study the topic manually |
-| Examinations | Plan and attempt practice papers | Upcoming dates, blueprint, available count, flags, optional clock, resume, submitted answers and follow-up practice |
+| AI Tutor | Understand the active topic | Chat within a deck, ask follow-ups, select a source and adjust teaching options. Saved conversations are available offline |
+| Examinations | Plan and attempt practice papers | Resume the last saved question automatically, save and exit, start a new paper, see results and practise missed questions |
 | Analytics | Understand progress | Show seven local days of review counts, scored answers, active days and an optional history list |
 | Settings | Control the experience and data | Theme, motion, language, daily goal, providers, network policy, storage, export, backup and restore |
 

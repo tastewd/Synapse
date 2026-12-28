@@ -56,7 +56,25 @@ public partial class Shell
             UpdateLayout();
             Edit(null); UpdateLayout();
             Note(null, "Science", "Example"); UpdateLayout();
-            ExamPage(new Exam { Deck = s.Current, Items = Cards }); UpdateLayout();
+            ShowPage("AI Tutor"); UpdateLayout();
+            if (!Descendants<TextBox>(ChatHost).Any(t => AutomationProperties.GetName(t) == "Message AI Tutor"))
+                throw new InvalidOperationException("Missing tutor composer.");
+            ShowPage("Examinations");
+            Click("Start exam");
+            await WaitForSave();
+            Click("Next");
+            await WaitForSave();
+            UpdateLayout();
+            Descendants<TextBox>(Body).Single().Text = "Saved answer";
+            Click("Save & exit");
+            await WaitForSave();
+            var saved = store.Load().PendingExams().Single();
+            if (saved.Index != 1 || saved.Answers[1] != "Saved answer" || saved.SavedAt == null)
+                throw new InvalidOperationException("Exam progress was not saved.");
+            ShowPage("Examinations"); UpdateLayout();
+            if (Descendants<TextBox>(Body).Single().Text != "Saved answer" ||
+                Descendants<Button>(Body).Any(b => b.Content as string is "Flag" or "Go"))
+                throw new InvalidOperationException("Wrong exam controls or answer after resume.");
             _ = Dispatcher.BeginInvoke(new Action(() =>
             {
                 if (OwnedWindows.Count == 1) OwnedWindows[0].DialogResult = false;

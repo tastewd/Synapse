@@ -10,7 +10,7 @@ public record Deck(string Name, string Subject, string Topic, string Id, bool Ar
 public record Source(string Id, string Deck, string Title, string Body);
 public record Card(string Id, string Deck, string Front, string Back, string Explanation = "", string Reference = "", string Form = "Recall", string Language = "English", string Difficulty = "Standard", string Origin = "Manual", string[]? Options = null, string Alternatives = "", string Tags = "", string SourceId = "", bool Archived = false);
 public record Attempt(string CardId, string Deck, DateTime At, string Mode, bool? Correct, int Rating, string Answer, string Prompt, string Expected, DateTime? Next = null, int Days = 0);
-public record Message(string Deck, string Question, string Reply, string Citation);
+public record Message(string Deck, string Question, string Reply, string Citation, string Thread = "", string SourceId = "");
 public record Profile(string Url = "", string Model = "", int Context = 8192, int Output = 1400, double Temperature = .3, int Timeout = 180, bool Enabled = false, bool Stream = false);
 public class Exam
 {
@@ -19,6 +19,7 @@ public class Exam
     public Dictionary<int, string> Answers { get; set; } = [];
     public HashSet<int> Checked { get; set; } = [];
     public HashSet<int> Flags { get; set; } = [];
+    public DateTime? SavedAt { get; set; }
     public DateTime? Deadline { get; set; }
     public DateTime? Finished { get; set; }
     public bool Immediate { get; set; }
@@ -42,6 +43,11 @@ public class Library
     public string Current { get; set; } = "";
     public string Language { get; set; } = "English";
     public static string Id() => Guid.NewGuid().ToString("N");
+    // Older saves have no timestamp. Their list order is creation order.
+    public IEnumerable<Exam> PendingExams() => Exams.AsEnumerable().Reverse()
+        .Where(e => e.Finished == null && Decks.Any(d => d.Id == e.Deck && !d.Archived))
+        .OrderByDescending(e => e.SavedAt);
+
     public List<Deck> ActiveDecks()
     {
         var active = Decks.Where(d => !d.Archived).ToList();

@@ -75,7 +75,7 @@ The sequential estimate is **47–85 focused days**. Actual timing depends on th
 ### M8 · Examination loop
 
 1. Build a blueprint from approved questions with a shortage preview. Freeze question revisions, option order and timing rules.
-2. Add flags, navigation, autosave, resume, confirmation, scoring, per-topic feedback and follow-up practice. **Pass V12.** A submitted exam must survive edits to the library.
+2. Add previous and next controls, autosave, automatic resume, confirmation, scoring, per-topic feedback and follow-up practice. **Pass V12.** A submitted exam must survive edits to the library.
 
 ### M9 · Tutor with boundaries
 

@@ -134,6 +134,15 @@
    </ControlTemplate>
   </Setter.Value></Setter>
  </Style>
+ <Style x:Key="ComposerInput" TargetType="TextBox">
+  <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+  <Setter Property="CaretBrush" Value="{DynamicResource Accent}"/>
+  <Setter Property="Template"><Setter.Value>
+   <ControlTemplate TargetType="TextBox">
+    <Border Background="Transparent"><ScrollViewer Name="PART_ContentHost" Focusable="False"/></Border>
+   </ControlTemplate>
+  </Setter.Value></Setter>
+ </Style>
  <Style x:Key="Input" TargetType="Control">
   <Setter Property="Background" Value="{DynamicResource Field}"/>
   <Setter Property="Foreground" Value="{DynamicResource Ink}"/>

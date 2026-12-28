@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 <PropertyGroup><TargetFramework>net10.0</TargetFramework><IsTestProject>true</IsTestProject><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
 <ItemGroup>
-<Compile Include="../src/Learning.cs;../src/Services.cs;../src/ChatWire.cs;../src/Generation.cs"/>
+<Compile Include="../src/Learning.cs;../src/Services.cs;../src/ChatWire.cs;../src/Generation.cs;../src/TutorContext.cs"/>
 <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.16"/>
 <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.2"/>
 <PackageReference Include="SourceGear.sqlite3" Version="3.55.0"/>

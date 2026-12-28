@@ -6,42 +6,6 @@ namespace Synapse;
 
 public partial class Shell
 {
-    void Tutor()
-    {
-        var p = Box(); Section(p, "Ask about " + D.Name);
-        Hint(p, "AI answers can be wrong. Check the selected excerpt. Each question is sent separately.");
-        var docs = Sources.ToList();
-        var source = Pick(p, "Source", new[] { "General knowledge" }.Concat(docs.Select(d => d.Title)));
-        var mode = Pick(p, "Approach", ["Give me a hint", "Explain simply", "Ask guiding questions", "Give an example", "Compare ideas", "Explain a mistake", "Summarize", "Create practice"]);
-        var level = Field(p, "Level", "Secondary school"); var input = Field(p, "Question", "", 3);
-        Btn(p, "Ask tutor", () => _ = Run(async ct =>
-        {
-            var q = Required(input); var src = source.SelectedIndex > 0 ? docs[source.SelectedIndex - 1] : null;
-            int budget = Math.Min(6000, (s.AI.Context - s.AI.Output - 400) / 3);
-            if (q.Length + level.Text.Length > budget / 2) throw new Exception("Shorten the question or increase context in Settings.");
-            var excerpt = "";
-            if (src != null)
-            {
-                string[] terms = q.Split(' ', StringSplitOptions.RemoveEmptyEntries).Where(w => w.Length >= 4).Take(12).ToArray();
-                excerpt = await Task.Run(() => Documents.Chunks(src.Body, budget - q.Length - level.Text.Length).MaxBy(x => terms.Count(t => x.Contains(t, StringComparison.OrdinalIgnoreCase))) ?? "");
-            }
-            var reply = await Provider.Request(s.AI, $"{mode.Text} in {s.Language}, level {level.Text}. Encourage understanding. If evidence is supplied use only that excerpt and acknowledge missing information. Question: {q}\nEvidence: {excerpt}", ct);
-            ct.ThrowIfCancellationRequested(); s.Chat.Add(new(s.Current, q, reply, src == null ? "" : src.Title + "\n" + excerpt)); await Save(); ShowPage("AI Tutor");
-        }, true), true);
-        foreach (var msg in s.Chat.Where(m => m.Deck == s.Current).Reverse().Take(15))
-        {
-            var v = Box();
-            if (busy && msg == s.Chat.LastOrDefault())
-                v.Loaded += (_, _) => v.BringIntoView(new System.Windows.Rect(0, 0, 1, Math.Min(v.ActualHeight, Scroll.ViewportHeight)));
-            Section(v, msg.Question);
-            Hint(v, msg.Citation == "" ? "AI • General knowledge" : "AI • Verify against this excerpt");
-            RichText(v, msg.Reply);
-            if (msg.Citation != "") Hint(v, msg.Citation);
-            var row = Row(v); Btn(row, "Save as note", () => Note(null, msg.Question, msg.Reply + "\n" + msg.Citation));
-            Btn(row, "Make editable card", () => Edit(new Card(Library.Id(), s.Current, msg.Question, msg.Reply, Reference: msg.Citation, Origin: "AI Tutor"), create: true));
-            Btn(row, "Remove", () => Change(() => s.Chat.Remove(msg)));
-        }
-    }
     void Settings()
     {
         var p = Box(); Section(p, "Study preferences"); var theme = Pick(p, "Theme", ["Light", "Dark"], s.Dark ? "Dark" : "Light"); var language = Pick(p, "AI study language", ["English", "Filipino"], s.Language);

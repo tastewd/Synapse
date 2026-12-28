@@ -31,14 +31,14 @@ public partial class Shell : Window
         Opening.MouseLeftButtonDown += (_, e) => { e.Handled = true; EndIntro(); };
         StateChanged += (_, _) => UpdateChrome();
         SizeChanged += (_, _) => PageHeader.Margin = ActualHeight < 650 ? new(32, 0, 32, 6) : new(32, 6, 32, 24);
-        Picker.SelectionChanged += (_, _) => { if (!loading && !busy && Picker.SelectedItem is Deck d) { s.Current = d.Id; ShowPage(page); } };
+        Picker.SelectionChanged += (_, _) => { if (!loading && !busy && Picker.SelectedItem is Deck d) { s.Current = d.Id; ShowPage(page, examList: true); } };
         Cancel.Click += (_, _) => cancel?.Cancel();
         Closing += (_, e) => { if (flushDraft != null && !busy) { e.Cancel = true; var f = flushDraft; flushDraft = null; f(); return; } if (busy) { cancel?.Cancel(); e.Cancel = true; Status.Text = "Wait for the current operation to finish, then close again."; } };
         PreviewKeyDown += Keys;
         ShowPage("Home");
     }
     Action? flushDraft;
-    void ShowPage(string name)
+    void ShowPage(string name, bool examList = false)
     {
         flushDraft = null;
         bool moved = page != name;
@@ -95,7 +95,7 @@ public partial class Shell : Window
             case "Flashcards": Flashcards(); break;
             case "Study": Study(); break;
             case "AI Tutor": Tutor(); break;
-            case "Examinations": Exams(); break;
+            case "Examinations": Exams(examList); break;
             case "Analytics": Stats(); break;
             case "Settings": Settings(); break;
         }
@@ -104,6 +104,9 @@ public partial class Shell : Window
     void Clear(string h)
     {
         if (Heading.Text != h) Enter(Heading, 7);
+        ChatHost.Children.Clear();
+        ChatHost.Visibility = Visibility.Collapsed;
+        Scroll.Visibility = Visibility.Visible;
         Heading.Text = h;
         Body.Children.Clear();
         Scroll.ScrollToTop();
@@ -163,11 +166,11 @@ public partial class Shell : Window
     {
         if (busy) return;
         busy = true; using var c = new CancellationTokenSource(); cancel = c;
-        Body.IsEnabled = Preferences.IsEnabled = Nav.IsEnabled = Picker.IsEnabled = false; Cancel.Visibility = stoppable ? Visibility.Visible : Visibility.Collapsed;
+        ChatHost.IsEnabled = Body.IsEnabled = Preferences.IsEnabled = Nav.IsEnabled = Picker.IsEnabled = false; Cancel.Visibility = stoppable ? Visibility.Visible : Visibility.Collapsed;
         Status.Text = "Working…";
         try { await task(c.Token); if (Status.Text == "Working…") Status.Text = ""; }
         catch (Exception ex) { Error(ex); }
-        finally { busy = false; cancel = null; Body.IsEnabled = Preferences.IsEnabled = Nav.IsEnabled = true; Picker.IsEnabled = flushDraft == null; Cancel.Visibility = Visibility.Collapsed; }
+        finally { busy = false; cancel = null; ChatHost.IsEnabled = Body.IsEnabled = Preferences.IsEnabled = Nav.IsEnabled = true; Picker.IsEnabled = flushDraft == null; Cancel.Visibility = Visibility.Collapsed; }
     }
     async Task Save()
     {
