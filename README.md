@@ -8,7 +8,7 @@ Synapse is a native Windows 11 study app. Keep notes and flashcards together, pr
 
 Run **Synapse-Setup.exe**, then open **Synapse** from the Start menu. No GitHub account or separate .NET installation is needed.
 
-**Windows 11 x64 · 0.4.0 development preview** · The installer is unsigned, so Windows may show a publisher warning.
+**Windows 11 x64 · 0.5.0 development preview** · The installer is unsigned, so Windows may show a publisher warning.
 
 [Portable ZIP](https://github.com/tastewd/Synapse/releases/latest/download/Synapse-Windows-x64.zip) · [All releases](https://github.com/tastewd/Synapse/releases) · [Watch the demos](#demos) · [Set up optional AI](#optional-ai) · [Build from source](#build-from-source)
 
