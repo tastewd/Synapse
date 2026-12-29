@@ -2,7 +2,7 @@
 
 Synapse is a native Windows 11 study app. Keep notes and flashcards together, practise with hints, then try the same questions in a written exam. Your library lives on your PC, and you can study offline without an account or an AI model.
 
-**Optional AI uses BYOK (Bring Your Own Key).** Synapse does not include an API key or AI credits. Enter your own API key in **Settings** if your provider requires one. Offline study works without a key.
+**You can start studying without an API key.** Open **Home → Starter decks**, pick **Math** or **Languages**, then choose **Create & study**. Curious about the AI features? [See what needs AI and what works offline](#optional-ai).
 
 ## [Download Synapse for Windows (.exe)](https://github.com/tastewd/Synapse/releases/latest/download/Synapse-Setup.exe)
 
@@ -59,7 +59,33 @@ Grading uses exact matches against the saved answer and accepted alternatives. A
 
 ## Optional AI
 
-Connect a compatible chat completions server to generate flashcards, ask the tutor a question or get an explanation during study. Synapse includes no model or automatic cloud fallback.
+### Do I need AI to study?
+
+No. For example, you can import a PDF, write your own questions about it and take a practice exam entirely offline. Asking Synapse to **write the questions for you** is the part that needs AI.
+
+| Works offline | Needs an AI connection |
+| --- | --- |
+| Import notes and write flashcards | Generate cards from notes with **Make cards** |
+| Use starter decks, hints and saved solutions | Ask for a new explanation with **Explain with AI** |
+| Take exams and review your progress | Chat with **AI Tutor** |
+
+### What is an API key?
+
+An AI provider runs the software that answers your questions. An **API key** is a secret code that lets the provider identify which account or project a request belongs to. **BYOK** means “bring your own key.” Synapse includes no key or AI credits.
+
+Keep keys private. Never put one in a screenshot, shared note, chat message or GitHub issue. AI requests can also include parts of your notes, so leave sensitive material out.
+
+### Is Google AI Studio free?
+
+Google offers a limited amount of Gemini API usage for free. That allowance is called a **quota**. A key alone doesn’t guarantee free or unlimited use.
+
+**Who can use it?** [Google’s terms](https://ai.google.dev/gemini-api/terms#age-requirements) require users of Google AI Studio and the Gemini API to be at least 18. They also prohibit using these services in apps aimed at or likely to be used by people under 18.
+
+**What happens to my notes?** Under [Google’s unpaid service terms](https://ai.google.dev/gemini-api/terms#unpaid-services), human reviewers may see prompts and replies. The rules vary by region and billing status. Keep private details such as student names and grades out of prompts and study materials you send.
+
+### Optional AI settings
+
+Synapse can connect to a compatible chat completions server. It includes no AI model and never switches to a cloud service automatically.
 
 Choose English, Filipino, Spanish or French under **Settings → AI study language**. You can also choose a language for a single batch in **Make cards**. The interface stays in English.
 
