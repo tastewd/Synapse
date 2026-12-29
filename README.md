@@ -1,8 +1,14 @@
 # Synapse
 
-Synapse is a native Windows 11 study app. Keep notes and flashcards together, practise with hints, then try the same questions in a written exam. Your library lives on your PC, and you can study offline without an account or an AI model.
+Synapse is a study app for Windows 11 and Android. Keep notes and flashcards together, practise with hints, then try the same questions in a written exam. Your library lives on your device, and you can study offline without an account or an AI model.
 
 **You can start studying without an API key.** Open **Home → Starter decks**, pick **Math** or **Languages**, then choose **Create & study**. Curious about the AI features? [See what needs AI and what works offline](#optional-ai).
+
+## [Download Synapse for Android (.apk)](https://github.com/tastewd/Synapse/releases/download/v0.5.0-android/Synapse-Android.apk)
+
+**Android 8.0 or later · 0.5.0 preview · 71.4 MB** · Open **Synapse-Android.apk** on your phone to install it. Use the menu at the top left to switch sections.
+
+[Android screenshots and setup](android/README.md) · [Transfer your library](#data-and-backups) · [Release notes and SHA-256 checksum](https://github.com/tastewd/Synapse/releases/tag/v0.5.0-android)
 
 ## [Download Synapse for Windows (.exe)](https://github.com/tastewd/Synapse/releases/latest/download/Synapse-Setup.exe)
 
@@ -106,7 +112,9 @@ AI requests send prompts and relevant study material to the configured server. S
 
 ## Data and backups
 
-Synapse stores your library in `%LOCALAPPDATA%\Synapse`. **Settings → Export JSON backup** includes source text and tutor history. It excludes AI settings and keys. Windows protects saved keys for the current user. **The library and JSON exports are unencrypted.**
+**To move your library between Windows and Android**, choose **Settings → Export JSON backup**, copy the JSON file to the other device, then choose **Settings → Restore backup** there. Restoring replaces the destination library and saves a recovery copy. Changes on the two devices do not sync automatically.
+
+Windows stores the library in `%LOCALAPPDATA%\Synapse`. Android uses app-private storage. Backups include source text, study history, exams and tutor conversations. AI settings and keys stay on the original device. **The library and JSON exports are unencrypted.**
 
 Use trusted documents and check imported text against the originals. The importer has no OCR or parser sandbox. Large libraries may be slow because SQLite stores snapshots of the library.
 
@@ -122,7 +130,9 @@ Use trusted documents and check imported text against the originals. The importe
 
 ## Build from source
 
-Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) on Windows. Run these commands in PowerShell from the repository root.
+For the APK, follow the [Android build and signing instructions](android/README.md#build-and-test).
+
+For the Windows app, install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) on Windows. Run these commands in PowerShell from the repository root.
 
 ```powershell
 dotnet test tests -c Release

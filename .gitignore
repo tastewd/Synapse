@@ -9,3 +9,7 @@ publish/
 uninstall-files.nsh
 Synapse-Setup.exe
 Synapse-Windows-x64.zip
+Synapse-Android.apk
+*.p12
+*.keystore
+*.dpapi

@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../src/Learning.cs;../../src/StarterDecks.cs;../../src/Services.cs;../../src/ChatWire.cs;../../src/ChatClient.cs;../../src/Generation.cs;../../src/TutorContext.cs" />
+    <EmbeddedResource Include="Web/*;../../notices/*.txt" LogicalName="%(Filename)%(Extension)" />
+    <PackageReference Include="Markdig" Version="1.8.0" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.16" />
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.2" />
+    <PackageReference Include="SourceGear.sqlite3" Version="3.55.0" />
+    <PackageReference Include="PdfPig" Version="0.1.16" />
+  </ItemGroup>
+</Project>

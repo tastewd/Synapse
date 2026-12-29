@@ -1,0 +1,9 @@
+<resources>
+  <style name="SynapseTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+    <item name="android:windowBackground">#FAF8F6</item>
+    <item name="android:colorAccent">#6242D8</item>
+    <item name="android:windowLightStatusBar">true</item>
+    <item name="android:statusBarColor">#FAF8F6</item>
+    <item name="android:navigationBarColor">#141421</item>
+  </style>
+</resources>
