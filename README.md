@@ -23,6 +23,15 @@ Synapse starts with an empty library. The screenshots and demos use sample decks
 3. Select **Study this deck**. Type your answer or reveal the back. As you add cards, Synapse can use other answers in the deck as multiple-choice options.
 4. Open **Analytics** to see the last seven days. Each review counts toward your daily goal. Only typed answers and selected choices count toward accuracy.
 
+### Try a starter deck
+
+Open **Home → Starter decks** to preview a sample card. **Create & study** saves ten editable cards in a new deck and starts practice. Starter decks work offline and can also be used in exams.
+
+- **Math** covers multiplication and division, fractions and percentages, and solving for x. Choose **New numbers** to generate another set before saving. Type a whole number or, for equations, an answer like `x = 5`. Choose **Hint** for a first step and check your answer to see the solution.
+- **Languages** covers ten everyday words in Filipino, Spanish or French. Translate from English or into English and see the words in example sentences. Grading uses the saved spellings and alternatives, including accents.
+
+Use **Type answer** to hide choices for the rest of a session. **Show choices** brings them back. Math decks start in typed mode. You can also write a custom hint for any card under **Flashcards → New card → More options**.
+
 | Library | Analytics |
 | --- | --- |
 | [![Biology source notes and document import controls](docs/media/library.png)](docs/media/library.png) | [![Seven days of reviews with correct answers and days studied](docs/media/analytics.png)](docs/media/analytics.png) |
@@ -32,7 +41,7 @@ Synapse starts with an empty library. The screenshots and demos use sample decks
 
 ### Recall an answer with a hint
 
-Choose **Hint** to see the first letter and length of the answer. Select **Type answer**, enter your guess and choose **Check** to see the explanation.
+Choose **Hint** to see a saved hint or the first letter and length of the answer. Select **Type answer**, enter your guess and choose **Check** to see the explanation.
 
 ![A learner uses a hint, types Mercury, checks the answer and advances to the next card](docs/media/study.gif)
 
@@ -51,6 +60,8 @@ Grading uses exact matches against the saved answer and accepted alternatives. A
 ## Optional AI
 
 Connect a compatible chat completions server to generate flashcards, ask the tutor a question or get an explanation during study. Synapse includes no model or automatic cloud fallback.
+
+Choose English, Filipino, Spanish or French under **Settings → AI study language**. You can also choose a language for a single batch in **Make cards**. The interface stays in English.
 
 1. Start your server. In **Settings**, enter its API base URL ending in `/v1`, the model ID and a key if required.
 2. Select **Enable & save**, then **Test saved model**.

@@ -25,6 +25,7 @@ public partial class Shell
             foreach (var v in pages) { ShowPage(v); UpdateLayout(); }
             ShowPage("Home");
             UpdateLayout();
+            await CheckStarters();
             DeckEditor(null);
             UpdateLayout();
             var deck = new Deck("Astronomy", "Science", "Solar system", Library.Id());
@@ -105,6 +106,58 @@ public partial class Shell
         }
     }
 
+    async Task CheckStarters()
+    {
+        Width = MinWidth;
+        Height = MinHeight;
+        Click("Starter decks");
+        Click("Languages");
+        Descendants<ComboBox>(Body).Single(c => AutomationProperties.GetName(c) == "Language").SelectedItem = "French";
+        Descendants<ComboBox>(Body).Single(c => AutomationProperties.GetName(c) == "Translate").SelectedIndex = 1;
+        UpdateLayout();
+        if (!Descendants<TextBlock>(Body).Any(t => t.Text.Contains("L’eau est froide.")) ||
+            Descendants<TextBox>(Body).Single().Text != "French → English")
+            throw new InvalidOperationException("Translation preview did not update.");
+        Click("Cancel");
+        if (s.Decks.Count != 0) throw new InvalidOperationException("Preview modified library.");
+        Click("Starter decks");
+        Descendants<ComboBox>(Body).Single().SelectedIndex = 2;
+        Click("New numbers");
+        var sample = Descendants<TextBlock>(Body).Single(t => t.Text.StartsWith("Solve for x.")).Text;
+        Click("Create & study");
+        await WaitForSave();
+        UpdateLayout();
+        if (store.Load().Cards.Count != 10 || Cards[0].Front != sample || choose != null)
+            throw new InvalidOperationException("Math preview or default answer mode changed.");
+        Click("Hint");
+        var prompt = Cards.Single(c => Descendants<TextBlock>(Body).Any(t => t.Text == c.Front));
+        if (!Descendants<TextBlock>(Body).Any(t => t.IsVisible && t.Text == prompt.Hint))
+            throw new InvalidOperationException("Math hint missing.");
+        Click("Show choices");
+        if (choose == null) throw new InvalidOperationException("Missing choice shortcuts.");
+        Click("Type answer");
+        if (choose != null || Descendants<Button>(Body).Any(b => b.IsVisible && AutomationProperties.GetName(b).StartsWith("1. ")))
+            throw new InvalidOperationException("Choices still active in typed mode.");
+        Descendants<TextBox>(Body).Single().Text = "x = " + prompt.Back;
+        Click("Check");
+        await WaitForSave();
+        Click("Next card");
+        if (s.History.Single().Correct != true || choose != null || !Descendants<TextBox>(Body).Single().IsVisible)
+            throw new InvalidOperationException("Typed practice did not continue.");
+        ShowPage("Home");
+        Click("Starter decks");
+        Click("Languages");
+        Click("Create & study");
+        await WaitForSave();
+        if (s.Decks.Count != 2 || Cards.Count != 10 || Cards.Any(c => c.Form != "Vocabulary") || choose == null)
+            throw new InvalidOperationException("Language deck was not created separately.");
+        foreach (var deck in s.Decks.ToArray()) s.DeleteDeck(deck.Id);
+        await Save();
+        Width = 1180;
+        Height = 810;
+        ShowPage("Home");
+    }
+
     static IEnumerable<T> Descendants<T>(DependencyObject root) where T : DependencyObject
     {
         for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
@@ -133,6 +186,9 @@ public partial class Shell
         s.Sources.Add(new("2", s.Current, "Stars", "The Sun is a star."));
         ShowPage("Library");
         Click("Make cards");
+        var language = Descendants<ComboBox>(Body).Single(c => AutomationProperties.GetName(c) == "Language");
+        if (!language.Items.Cast<string>().SequenceEqual(StarterDeck.StudyLanguages))
+            throw new InvalidOperationException("Missing study language.");
         if (Descendants<CheckBox>(Body).Count(b => b.IsChecked == true) != 2) throw new InvalidOperationException("Source selection failed.");
         Click("Clear all");
         if (FindButton("Generate cards").IsEnabled) throw new InvalidOperationException("Empty selection accepted.");

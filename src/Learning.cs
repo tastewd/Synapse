@@ -8,7 +8,7 @@ namespace Synapse;
 
 public record Deck(string Name, string Subject, string Topic, string Id, bool Archived = false);
 public record Source(string Id, string Deck, string Title, string Body);
-public record Card(string Id, string Deck, string Front, string Back, string Explanation = "", string Reference = "", string Form = "Recall", string Language = "English", string Difficulty = "Standard", string Origin = "Manual", string[]? Options = null, string Alternatives = "", string Tags = "", string SourceId = "", bool Archived = false);
+public record Card(string Id, string Deck, string Front, string Back, string Explanation = "", string Reference = "", string Form = "Recall", string Language = "English", string Difficulty = "Standard", string Origin = "Manual", string[]? Options = null, string Alternatives = "", string Tags = "", string SourceId = "", bool Archived = false, string Hint = "");
 public record Attempt(string CardId, string Deck, DateTime At, string Mode, bool? Correct, int Rating, string Answer, string Prompt, string Expected, DateTime? Next = null, int Days = 0);
 public record Message(string Deck, string Question, string Reply, string Citation, string Thread = "", string SourceId = "");
 public record Profile(string Url = "", string Model = "", int Context = 8192, int Output = 1400, double Temperature = .3, int Timeout = 180, bool Enabled = false, bool Stream = false);
@@ -43,6 +43,23 @@ public class Library
     public string Current { get; set; } = "";
     public string Language { get; set; } = "English";
     public static string Id() => Guid.NewGuid().ToString("N");
+    public void SaveDeck(Deck deck, Card[]? initialCards = null)
+    {
+        var name = Learning.Key(deck.Name);
+        if (name == "" || Decks.Any(d => d.Id != deck.Id && Learning.Key(d.Name) == name))
+            throw new ArgumentException("Choose a distinct deck name.");
+        int index = Decks.FindIndex(d => d.Id == deck.Id);
+        if (initialCards != null && (index >= 0 || initialCards.Any(c => c.Deck != deck.Id)))
+            throw new ArgumentException("Starter cards must belong to a new deck.");
+        if (index < 0)
+        {
+            Decks.Add(deck);
+            if (initialCards != null) Cards.AddRange(initialCards);
+        }
+        else Decks[index] = deck;
+        Current = deck.Id;
+    }
+
     // Older saves have no timestamp. Their list order is creation order.
     public IEnumerable<Exam> PendingExams() => Exams.AsEnumerable().Reverse()
         .Where(e => e.Finished == null && Decks.Any(d => d.Id == e.Deck && !d.Archived))

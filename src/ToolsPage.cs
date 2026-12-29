@@ -8,7 +8,7 @@ public partial class Shell
 {
     void Settings()
     {
-        var p = Box(); Section(p, "Study preferences"); var theme = Pick(p, "Theme", ["Light", "Dark"], s.Dark ? "Dark" : "Light"); var language = Pick(p, "AI study language", ["English", "Filipino"], s.Language);
+        var p = Box(); Section(p, "Study preferences"); var theme = Pick(p, "Theme", ["Light", "Dark"], s.Dark ? "Dark" : "Light"); var language = Pick(p, "AI study language", StarterDeck.StudyLanguages, s.Language);
         var goal = Field(p, "Daily activity goal", s.Goal.ToString()); var motion = Pick(p, "Motion", ["Follow Windows", "Reduced"], s.ReduceMotion ? "Reduced" : "Follow Windows");
         Btn(p, "Save preferences", () => { int n = N(goal, 1, 10000); Change(() => { s.Dark = theme.SelectedIndex == 1; s.Language = language.Text; s.Goal = n; s.ReduceMotion = motion.SelectedIndex == 1; }); }, true);
         p = Box(); Section(p, "OpenAI-compatible server"); Hint(p, "Start your model separately. Use its actual API base including /v1. No automatic network calls. Local servers may forward requests.");

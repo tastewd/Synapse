@@ -21,13 +21,14 @@ public partial class Shell
         panel.Children.Add(center);
         center.Children.Add(new CardArt { Height = 184, Margin = new(0, 0, 0, 14) });
         Reading(center, s.Decks.Count == 0 ? "Create your first deck" : "No active decks", 29).TextAlignment = TextAlignment.Center;
-        var label = T(center, "Start with a question or turn your notes into flashcards.", 16, "Muted");
+        var label = T(center, "Write your own cards or try a math or language deck.", 16, "Muted");
         label.TextAlignment = TextAlignment.Center;
         label.Margin = new(0, 2, 0, 20);
-        var add = Btn(center, "Create deck", () => DeckEditor(null), true);
+        var actions = Row(center);
+        actions.HorizontalAlignment = HorizontalAlignment.Center;
+        var add = Btn(actions, "Create deck", () => DeckEditor(null), true);
         WithIcon(add, "\uE710");
-        add.HorizontalAlignment = HorizontalAlignment.Center;
-        add.Padding = new(22, 13, 22, 13);
+        WithIcon(Btn(actions, "Starter decks", StarterPage), "\uE8F1");
         Hint(Body, s.Decks.Count == 0 ? "0 decks" : "0 active decks");
         if (s.Decks.Count > 0) Btn(Row(Body), "Recover hidden items in Settings", () => ShowPage("Settings"));
     }
@@ -66,6 +67,8 @@ public partial class Shell
         var create = Btn(header, "New deck", () => DeckEditor(null));
         WithIcon(create, "\uE710");
         DockPanel.SetDock(create, Dock.Right);
+        var starters = Btn(header, "Starter decks", StarterPage);
+        DockPanel.SetDock(starters, Dock.Right);
         var decks = s.ActiveDecks();
         Section(header, $"Your decks  ·  {decks.Count}").VerticalAlignment = VerticalAlignment.Center;
 

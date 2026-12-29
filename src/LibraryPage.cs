@@ -90,10 +90,10 @@ public partial class Shell
         Btn(actions, old == null ? "Create deck" : "Save deck", () =>
         {
             var d = new Deck(Required(name), subject.Text.Trim(), topic.Text.Trim(), old?.Id ?? Library.Id());
-            if (s.Decks.Any(x => x.Id != d.Id && Learning.Key(x.Name) == Learning.Key(d.Name))) throw new Exception("Choose a distinct deck name.");
-            Change(() => { if (old == null) s.Decks.Add(d); else s.Decks[s.Decks.IndexOf(old)] = d; s.Current = d.Id; }, "Library");
+            Change(() => s.SaveDeck(d), "Library");
         }, true);
         Btn(actions, "Cancel", () => ShowPage(page));
+        if (old == null) Btn(actions, "Starter decks", StarterPage);
         name.Loaded += (_, _) => name.Focus();
     }
     void Note(Source? src, string name, string text)
@@ -132,7 +132,8 @@ public partial class Shell
                 var details = new StackPanel { Margin = new(0, 0, 20, 0) };
                 layout.Children.Add(details);
                 string status = schedule.ContainsKey(c.Id) ? "Practiced" : "New";
-                T(details, c.Origin == "Manual" ? status : $"{status}   ·   AI generated", 13, "Accent", true);
+                string label = c.Origin switch { "Manual" => status, "Starter" => $"{status}   ·   {c.Form}", _ => $"{status}   ·   AI generated" };
+                T(details, label, 13, "Accent", true);
                 Reading(details, c.Front, 20).Margin = new(0);
                 if (list.Children.Count <= 5) Enter((Border)p.Parent, 10, list.Children.Count * 25);
                 Btn(actions, "Edit", () => Edit(c));
@@ -161,12 +162,13 @@ public partial class Shell
         var more = new StackPanel { Visibility = Visibility.Collapsed };
         p.Children.Add(more);
         var alt = Field(more, "Alternative answers separated by |", old?.Alternatives ?? "");
+        var hint = Field(more, "Hint (optional)", old?.Hint ?? "");
         var ex = Field(more, "Explanation", old?.Explanation ?? "", 2); var tags = Field(more, "Tags", old?.Tags ?? "");
         var choices = Field(more, "Choices, one per line • optional", string.Join("\n", old?.Options ?? []), 2);
         Btn(actions, "Save card", () =>
         {
             var opts = choices.Text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-            var card = (old ?? new Card(Library.Id(), s.Current, "", "", Language: s.Language)) with { Front = Required(q), Back = Required(a), Alternatives = alt.Text, Explanation = ex.Text, Tags = tags.Text, Options = opts.Length == 0 ? null : opts };
+            var card = (old ?? new Card(Library.Id(), s.Current, "", "", Language: s.Language)) with { Front = Required(q), Back = Required(a), Alternatives = alt.Text, Hint = hint.Text.Trim(), Explanation = ex.Text, Tags = tags.Text, Options = opts.Length == 0 ? null : opts };
             if (opts.Length > 0 && (opts.Length < 2 || opts.DistinctBy(Learning.Key).Count() != opts.Length || !opts.Contains(card.Back))) throw new Exception("Include the exact answer and at least one distinct alternative.");
             if (Cards.Any(c => c.Id != card.Id && Learning.Key(c.Front) == Learning.Key(card.Front))) throw new Exception("This question already exists.");
             Change(() => { if (create || old == null) s.Cards.Add(card); else s.Cards[s.Cards.IndexOf(old)] = card; }, "Flashcards");
@@ -219,7 +221,7 @@ public partial class Shell
         var count = Field(Cell(), "Total cards", "5");
         var form = Pick(Cell(), "Question type", ["Flashcard", "Definition", "Fill in the blank", "True or false", "Pick an answer", "Concept explanation", "Comparison", "Application"]);
         var difficulty = Pick(Cell(), "Difficulty", ["Standard", "Easy", "Challenging"]);
-        var lang = Pick(Cell(), "Language", ["English", "Filipino"], s.Language);
+        var lang = Pick(Cell(), "Language", StarterDeck.StudyLanguages, s.Language);
         var goal = Field(p, "Learning objective (optional)", D.Topic);
         var actions = Row(p);
         var generate = Btn(actions, "Generate cards", () => _ = Run(async ct =>

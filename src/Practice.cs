@@ -49,8 +49,9 @@ public partial class Shell
         else Practice(cards);
     }
 
-    void Practice(List<Card> queue)
+    void Practice(List<Card> queue, bool? initialTyping = null)
     {
+        bool typeAnswers = initialTyping ?? queue.All(c => c.Form == "Math");
         int index = 0, right = 0, scored = 0;
         var revisit = new List<Card>();
         var deck = Cards;
@@ -64,7 +65,7 @@ public partial class Shell
                 T(done, "Session complete", 28, "Ink", true);
                 T(done, CountLabel(index, "card") + " reviewed" + (scored > 0 ? $"   ·   {right} of {scored} correct" : ""));
                 var actions = Row(done);
-                if (revisit.Count > 0) Btn(actions, $"Try {revisit.Count} again", () => Practice(revisit), true);
+                if (revisit.Count > 0) Btn(actions, $"Try {revisit.Count} again", () => Practice(revisit, typeAnswers), true);
                 Btn(actions, "Done", () => ShowPage("Home"), revisit.Count == 0);
                 return;
             }
@@ -185,12 +186,13 @@ public partial class Shell
 
             var options = Learning.Choices(card, deck);
             void Check(string answer) => Record(answer, Learning.Match(card, answer));
-            choose = i => { if (i < options.Length) Check(options[i]); };
+            var choices = new StackPanel();
+            area.Children.Add(choices);
             var buttons = new List<Button>();
             for (int i = 0; i < options.Length; i++)
             {
                 var text = options[i];
-                var button = Btn(area, text, () => Check(text));
+                var button = Btn(choices, text, () => Check(text));
                 buttons.Add(button);
                 Enter(button, 10 + i * 3, Math.Min(i * 42, 168));
                 button.Background = B("Surface");
@@ -211,7 +213,7 @@ public partial class Shell
                 button.Content = content;
                 AutomationProperties.SetName(button, $"{i + 1}. {text}");
             }
-            var typed = new DockPanel { Margin = new(0, 10, 0, 8), Visibility = options.Length == 0 ? Visibility.Visible : Visibility.Collapsed };
+            var typed = new DockPanel { Margin = new(0, 10, 0, 8) };
             var entry = new TextBox { Margin = new(0, 0, 8, 0), VerticalContentAlignment = VerticalAlignment.Center };
             AutomationProperties.SetName(entry, "Your answer");
             void Submit()
@@ -234,17 +236,34 @@ public partial class Shell
             {
                 string key = card.Back.Trim();
                 int length = new StringInfo(key).LengthInTextElements;
-                hint.Text = length == 1 ? "The answer is a single character." :
+                hint.Text = !string.IsNullOrWhiteSpace(card.Hint) ? card.Hint :
+                    length == 1 ? "The answer is a single character." :
                     $"Starts with “{StringInfo.GetNextTextElement(key)}”   ·   {CountLabel(length, "character")}";
                 hint.Visibility = Visibility.Visible;
                 Enter(hint, 5);
             }), "\uEA80");
-            if (options.Length > 0) WithIcon(Btn(tools, "Type answer", () =>
+            Button? toggle = null;
+            void AnswerMode()
             {
-                typed.Visibility = Visibility.Visible;
-                Enter(typed, 6);
-                entry.Focus();
-            }), "\uE765");
+                bool typing = typeAnswers || options.Length == 0;
+                choices.Visibility = typing ? Visibility.Collapsed : Visibility.Visible;
+                typed.Visibility = typing ? Visibility.Visible : Visibility.Collapsed;
+                choose = typing ? null : i => { if (i < options.Length) Check(options[i]); };
+                if (toggle != null)
+                {
+                    toggle.Content = typing ? "Show choices" : "Type answer";
+                    WithIcon(toggle, typing ? "\uE8FD" : "\uE765");
+                }
+                if (typing && entry.IsLoaded) entry.Focus();
+            }
+            if (options.Length > 0) toggle = Btn(tools, "Type answer", () =>
+            {
+                Status.Text = "";
+                typeAnswers = !typeAnswers;
+                AnswerMode();
+            });
+            AnswerMode();
+            entry.Loaded += (_, _) => { if (entry.IsVisible) entry.Focus(); };
             shortcut = () => Feedback(null, false);
             WithIcon(Btn(tools, "Reveal", shortcut), "\uE7B3");
             void Fit()
